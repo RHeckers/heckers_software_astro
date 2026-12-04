@@ -59,23 +59,6 @@ const languages = LOCALES.map((code) => ({
     <a class="brand" href={href("/")}>HECKERS SOFTWARE</a>
     <div class="pill__actions">
       {themeToggle && <ThemeToggle />}
-      {
-        languages
-          .filter((language) => !language.current)
-          .map((language) => (
-            <a
-              class="lang"
-              href={language.href}
-              hreflang={language.code}
-              lang={language.code}
-              aria-label={language.name}
-              title={language.name}
-             
-            >
-              {language.label}
-            </a>
-          ))
-      }
       <button
         type="button"
         class="hamburger"
@@ -122,6 +105,31 @@ const languages = LOCALES.map((code) => ({
     </div>
   </div>
 </nav>
+
+{/* The language switch, in the top corner of the page, apart from the
+    menu. It leaves with the navbar on the way down the page. On a phone
+    there is no room beside the pill: the languages are in the menu. */}
+<div class="lang-switch" role="group" aria-label={copy.language}>
+  {
+    languages.map((language) =>
+      language.current ? (
+        <span aria-current="true" title={language.name}>
+          {language.label}
+        </span>
+      ) : (
+        <a
+          href={language.href}
+          hreflang={language.code}
+          lang={language.code}
+          aria-label={language.name}
+          title={language.name}
+        >
+          {language.label}
+        </a>
+      ),
+    )
+  }
+</div>
 
 <style>
   :root {
@@ -285,20 +293,63 @@ const languages = LOCALES.map((code) => ({
     display: none;
   }
 
-  /* The other language, as a small code next to the hamburger. */
-  .lang {
+  .lang-switch {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--pill-height);
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-stroke-strong);
+    color: var(--color-ink);
     font-family: synonym, sans-serif;
     font-size: var(--font-sm);
     font-weight: 600;
     letter-spacing: 0.04em;
+    transition: transform 500ms ease-in;
+  }
+
+  .lang-switch a,
+  .lang-switch span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 28px;
+    border-radius: var(--radius-pill);
+  }
+
+  .lang-switch a {
     cursor: pointer;
-    opacity: 0.75;
+    opacity: 0.6;
     transition: opacity 200ms ease;
   }
 
-  .lang:hover,
-  .lang:focus-visible {
+  .lang-switch a:hover,
+  .lang-switch a:focus-visible {
     opacity: 1;
+  }
+
+  .lang-switch [aria-current] {
+    background: var(--c-dark);
+    color: var(--c-light);
+  }
+
+  .nav.hidden + .lang-switch {
+    transform: translateY(-200%);
+  }
+
+  .nav:has(.pill.open) + .lang-switch {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .lang-switch {
+      display: none;
+    }
   }
 
   /* Both languages by name, under the links of the open menu. */
