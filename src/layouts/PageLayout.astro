@@ -5,6 +5,7 @@ import Footer from "../components/Footer.astro";
 import CookieConsent from "../components/CookieConsent.astro";
 import ThemeScript from "../components/ThemeScript.astro";
 import { PALETTE, PALETTES } from "../consts";
+import { useLocale } from "../i18n";
 
 interface Props {
   title: string;
@@ -37,9 +38,11 @@ const {
   themeToggle = false,
   compactFooter = false,
 } = Astro.props;
+
+const { locale } = useLocale(Astro);
 ---
 
-<html lang="en" data-palette={PALETTE}>
+<html lang={locale} data-palette={PALETTE}>
   <head>
     {/* Preview the other palette with ?palette=<name>; kept for the session. */}
     <script is:inline define:vars={{ palettes: Object.keys(PALETTES) }}>

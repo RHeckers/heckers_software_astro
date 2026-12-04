@@ -14,6 +14,7 @@ import hallPhoto from "../../assets/workshop/ng-poland-2024.4.jpg";
 import codePhoto from "../../assets/workshop/ng-poland-2024.6.jpg";
 import applausePhoto from "../../assets/workshop/ng-poland-2024.3.jpg";
 import { AUTHOR, COMPANY, PROFILES } from "../../consts";
+import { useLocale } from "../../i18n";
 
 interface Props {
   title?: string;
@@ -27,8 +28,43 @@ interface Props {
   tone?: "light" | "dark";
 }
 
+const { t, href } = useLocale(Astro);
+const talks = PROFILES.talks.map((talk) => talk.event.replace(/ \d{4}$/, ""));
+const copy = t({
+  en: {
+    title: "You work with the founder, not an account manager",
+    hallAlt: `${AUTHOR.name} on the main stage at ngPoland, speaking to a full auditorium`,
+    codeAlt: `${AUTHOR.name} walking a full auditorium through code on the main stage at ngPoland`,
+    applauseAlt: `The audience at ngPoland applauding ${AUTHOR.name} on the main stage`,
+    facts: [
+      `Wrote ${PROFILES.book.title} (${PROFILES.book.publisher}, ${PROFILES.book.year})`,
+      `Speaker at ${talks.slice(0, -1).join(", ")} and ${talks.at(-1)}`,
+      "Enterprise code in energy, healthcare, industry and government",
+    ],
+    portraitAlt: `${AUTHOR.name}, founder of ${COMPANY.name}`,
+    lede: `I am ${AUTHOR.name}. I run the discovery, write the code and ship it myself.`,
+    story: `The story behind ${COMPANY.name}`,
+    caption: "Main stage, ngPoland",
+  },
+  nl: {
+    title: "Je werkt met de oprichter, niet met een accountmanager",
+    hallAlt: `${AUTHOR.name} op het hoofdpodium van ngPoland, voor een volle zaal`,
+    codeAlt: `${AUTHOR.name} loopt op het hoofdpodium van ngPoland met een volle zaal door code`,
+    applauseAlt: `Het publiek op ngPoland applaudisseert voor ${AUTHOR.name} op het hoofdpodium`,
+    facts: [
+      `Schreef ${PROFILES.book.title} (${PROFILES.book.publisher}, ${PROFILES.book.year})`,
+      `Spreker op ${talks.slice(0, -1).join(", ")} en ${talks.at(-1)}`,
+      "Enterprise-code in energie, zorg, industrie en overheid",
+    ],
+    portraitAlt: `${AUTHOR.name}, oprichter van ${COMPANY.name}`,
+    lede: `Ik ben ${AUTHOR.name}. Ik doe de discovery, schrijf de code en zet het zelf live.`,
+    story: `Het verhaal achter ${COMPANY.name}`,
+    caption: "Hoofdpodium, ngPoland",
+  },
+});
+
 const {
-  title = "You work with the founder, not an account manager",
+  title = copy.title,
   stage,
   note,
   tone = "light",
@@ -38,29 +74,23 @@ const {
 const STAGES = {
   hall: {
     src: hallPhoto,
-    alt: `${AUTHOR.name} on the main stage at ngPoland, speaking to a full auditorium`,
+    alt: copy.hallAlt,
     position: "center 62%",
   },
   code: {
     src: codePhoto,
-    alt: `${AUTHOR.name} walking a full auditorium through code on the main stage at ngPoland`,
+    alt: copy.codeAlt,
     position: "center 88%",
   },
   applause: {
     src: applausePhoto,
-    alt: `The audience at ngPoland applauding ${AUTHOR.name} on the main stage`,
+    alt: copy.applauseAlt,
     position: "center 70%",
   },
 };
 const photo = stage ? STAGES[stage] : undefined;
 
-const talks = PROFILES.talks.map((talk) => talk.event.replace(/ \d{4}$/, ""));
-
-const facts = [
-  `Wrote ${PROFILES.book.title} (${PROFILES.book.publisher}, ${PROFILES.book.year})`,
-  `Speaker at ${talks.slice(0, -1).join(", ")} and ${talks.at(-1)}`,
-  "Enterprise code in energy, healthcare, industry and government",
-];
+const facts = copy.facts;
 ---
 
 <section
@@ -71,7 +101,7 @@ const facts = [
     <div class="founder__photo">
       <Image
         src={portrait}
-        alt={`${AUTHOR.name}, founder of ${COMPANY.name}`}
+        alt={copy.portraitAlt}
         widths={[280, 420, 560]}
         sizes="(min-width: 760px) 280px, 60vw"
         loading="lazy"
@@ -80,14 +110,12 @@ const facts = [
 
     <div class="founder__copy">
       <h2 class="founder__title" id="founder-heading">{title}</h2>
-      <p class="founder__lede">
-        I am {AUTHOR.name}. I run the discovery, write the code and ship it myself.
-      </p>
+      <p class="founder__lede">{copy.lede}</p>
       {note && <p class="founder__note">{note}</p>}
       <ul class="founder__facts">
         {facts.map((fact) => <li class="founder__fact">{fact}</li>)}
       </ul>
-      <a class="founder__link" href="/about/">The story behind {COMPANY.name}</a>
+      <a class="founder__link" href={href("/about/")}>{copy.story}</a>
     </div>
 
     {
@@ -101,7 +129,7 @@ const facts = [
             loading="lazy"
             style={`object-position: ${photo.position}`}
           />
-          <figcaption>Main stage, ngPoland</figcaption>
+          <figcaption>{copy.caption}</figcaption>
         </figure>
       )
     }

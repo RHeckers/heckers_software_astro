@@ -3,25 +3,45 @@
 // Consent gates third-party scripts that may set cookies (e.g. Cloudflare
 // Turnstile on the contact form). Choice is stored in localStorage and
 // broadcast via a `cookie-consent-changed` event so gated scripts can react.
+import { useLocale } from "../i18n";
+
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    label: "Cookie consent",
+    before: "This site uses a cookie only to protect its forms from spam. See the",
+    policy: "Cookie Policy",
+    decline: "Decline",
+    accept: "Accept",
+  },
+  nl: {
+    label: "Cookietoestemming",
+    before:
+      "Deze site gebruikt alleen een cookie om de formulieren tegen spam te beschermen. Zie het",
+    policy: "cookiebeleid",
+    decline: "Weigeren",
+    accept: "Accepteren",
+  },
+});
 ---
 
 <div
   id="cookie-consent"
   class="cc"
   role="region"
-  aria-label="Cookie consent"
+  aria-label={copy.label}
   hidden
 >
   <p class="cc__text">
-    This site uses a cookie only to protect its forms from spam. See the
-    <a href="/legal/cookies/">Cookie Policy</a>.
+    {copy.before}
+    <a href="/legal/cookies/">{copy.policy}</a>.
   </p>
   <div class="cc__actions">
     <button type="button" class="cc__btn cc__btn--ghost" data-cc-decline>
-      Decline
+      {copy.decline}
     </button>
     <button type="button" class="cc__btn cc__btn--accept" data-cc-accept>
-      Accept
+      {copy.accept}
     </button>
   </div>
 </div>

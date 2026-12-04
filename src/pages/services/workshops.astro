@@ -32,71 +32,357 @@ import WorkshopCatalog from "../../components/services/WorkshopCatalog.astro";
 import ProcessSteps from "../../components/services/ProcessSteps.astro";
 import Tiers from "../../components/services/Tiers.astro";
 import Faq from "../../components/services/Faq.astro";
-import { FAQS } from "../../lib/faqs";
+import { faqs } from "../../lib/faqs";
 import ProofQuote from "../../components/ProofQuote.astro";
 import ProofRow from "../../components/ProofRow.astro";
 import ContactDialog from "../../components/ContactDialog.astro";
 import { COMPANY } from "../../consts";
 import { getService } from "../../lib/services";
-import { TAILORED_WORKSHOP, WORKSHOPS } from "../../lib/workshops";
-import { PRICING, VAT_NOTE, euro } from "../../lib/pricing";
+import { tailoredWorkshop, workshops } from "../../lib/workshops";
+import { useLocale } from "../../i18n";
+import { PRICING, VAT_NOTE, euro, vatNote } from "../../lib/pricing";
 
-const service = getService("workshops");
+const { locale, t } = useLocale(Astro);
+const service = getService("workshops", locale);
 const price = PRICING.workshops;
 
-const title = "Angular & Nx Workshops for Enterprise Teams | Heckers";
-const description =
-  "Hands-on workshops on AI-native development, Nx monorepos and Angular architecture, run on your own codebase and ending in rules your build enforces.";
-
-const tiers = [
-  {
-    name: "Minimum",
-    tagline: "One workshop, prepared on your own codebase.",
-    duration: "One day, twelve seats included",
-    price: { amount: euro(price.oneDay), detail: `fixed, ${VAT_NOTE}` },
-    includes: [
-      "Intake call and a read of your repository",
-      "One full day, on site or remote",
-      "Exercises built from your own code, not slides",
-      "A one-page decision record the team agreed on",
-    ],
-  },
-  {
-    name: "Standard",
-    badge: "Most teams choose this",
-    recommended: true,
-    tagline: "The rules agreed, and enforced before I leave.",
-    duration: "Two days, twelve seats included",
-    price: { amount: euro(price.twoDays), detail: `fixed, ${VAT_NOTE}` },
-    includes: [
-      "Everything in Minimum",
-      "Half of day two on your own codebase",
-      "Boundary and lint rules implemented together",
-      "Decision records committed to the repository",
-      "Thirty days of follow-up questions",
-    ],
-  },
-  {
-    name: "Advanced",
-    tagline: "A whole department on the same rules, towards one measurable goal.",
-    duration: "Two days, then one quarter, any group size",
-    price: {
-      amount: "On quote",
+const copy = t({
+  en: {
+    title: "Angular & Nx Workshops for Enterprise Teams | Heckers",
+    description:
+      "Hands-on workshops on AI-native development, Nx monorepos and Angular architecture, run on your own codebase and ending in rules your build enforces.",
+    breadcrumb: "Workshops",
+    hero: {
+      eyebrow: "Workshops · AI, Nx & Angular",
+      note: "On your own codebase. One or two days.",
+      title: "One team. One way of <em>working.</em>",
     },
-    includes: [
-      "Everything in Standard",
-      "Unlimited seats, run as parallel groups",
-      "A measurable goal, agreed at the start and reviewed at the end",
-      "Monthly half-day sessions and pull request reviews",
-      "A second workshop topic in month three",
-    ],
+    evidence: {
+      title: "What the numbers say",
+      intro: "None of them are mine.",
+      stats: [
+        {
+          value: "76%",
+          label: "of developers use AI tools. Fewer than half trust the output.",
+          source: "Stack Overflow Developer Survey 2024",
+        },
+        {
+          value: "79%",
+          label: "of Angular developers are on the latest two versions. One in five is not.",
+          source: "Angular developer survey 2024, close to 10,000 responses",
+        },
+        {
+          value: "94%",
+          label: "of employees stay longer at a company that invests in their learning.",
+          source: "LinkedIn Workplace Learning Report, 2018",
+        },
+      ],
+      meaning: "Everyone uses the tools. Almost no team has agreed on the rules.",
+    },
+    catalog: {
+      title: "The workshops",
+      intro: "Four topics and one built around your team. Each prepared on your own codebase.",
+    },
+    finder: {
+      title: "Which workshop fits your team?",
+      intro: "Three questions. One recommendation.",
+    },
+    outcomes: {
+      title: "What your team leaves with",
+      items: [
+        {
+          title: "Rules the whole team agreed on",
+          detail: "Written down as decision records, in your repository.",
+        },
+        {
+          title: "A build that enforces them",
+          detail: "Lint rules and module boundaries, merged before I leave.",
+        },
+        {
+          title: "Exercises from your own code",
+          detail: "Built from your repository, and yours to keep.",
+        },
+        {
+          title: "A list of what breaks the rules today",
+          detail: "Ranked, so the team knows where to start on Monday.",
+        },
+        {
+          title: "Thirty days of follow-up",
+          detail: "Questions answered while the team applies what it learned.",
+        },
+      ],
+    },
+    process: {
+      title: "How a workshop runs",
+      intro: "I spend more time reading your code than I spend in the room.",
+      deliverablesTitle: "What you can count on",
+      deliverables: [
+        "Prepared on your own repository, not on a demo app",
+        "Short explanations, long exercises",
+        "Every block ends in a decision the team makes",
+        "On site or remote, twelve seats included",
+      ],
+      steps: [
+        {
+          title: "Intake",
+          when: "Two weeks before",
+          copy: "A call with the lead and the attendees: what the team struggles with and where the app is going.",
+        },
+        {
+          title: "Preparation",
+          when: "The week before",
+          copy: "I read your code and build the exercises from it: your project graph, your state, your CI.",
+        },
+        {
+          title: "The workshop",
+          when: "One or two days",
+          copy: "All in your codebase. Every block ends with what we do from now on, and what enforces it.",
+        },
+        {
+          title: "Decisions in the build",
+          when: "Last afternoon",
+          copy: "The agreed rules become lint rules and module boundaries. Merged, not planned.",
+        },
+        {
+          title: "Follow-up",
+          when: "The month after",
+          copy: "Questions by email while the team applies it. In Advanced, monthly sessions until the goal is met.",
+        },
+      ],
+    },
+    proof: {
+      title: "Why teams trust me in the room",
+      lede: "The words of people who had me working with their developers.",
+    },
+    founderTitle: "Taught by the person who wrote the book",
+    faqTitle: "Questions I hear first",
+    tiers: {
+      title: "Three ways to start",
+      intro: "Agreed, enforced, or measured. Pick how far the change should go.",
+      serviceName: "workshops",
+      fixed: `fixed, ${VAT_NOTE}`,
+      onQuote: "On quote",
+      note: `Minimum and Standard are fixed for twelve seats, ${VAT_NOTE}; travel outside the Netherlands at cost. Each extra seat is ${euro(price.extraSeatPerDay)} per workshop day. Advanced is quoted per goal and group size.`,
+      otherLabel: "Tell me what your team needs",
+      list: [
+        {
+          name: "Minimum",
+          tagline: "One workshop, prepared on your own codebase.",
+          duration: "One day, twelve seats included",
+          includes: [
+            "Intake call and a read of your repository",
+            "One full day, on site or remote",
+            "Exercises built from your own code, not slides",
+            "A one-page decision record the team agreed on",
+          ],
+        },
+        {
+          name: "Standard",
+          badge: "Most teams choose this",
+          tagline: "The rules agreed, and enforced before I leave.",
+          duration: "Two days, twelve seats included",
+          includes: [
+            "Everything in Minimum",
+            "Half of day two on your own codebase",
+            "Boundary and lint rules implemented together",
+            "Decision records committed to the repository",
+            "Thirty days of follow-up questions",
+          ],
+        },
+        {
+          name: "Advanced",
+          tagline: "A whole department on the same rules, towards one measurable goal.",
+          duration: "Two days, then one quarter, any group size",
+          includes: [
+            "Everything in Standard",
+            "Unlimited seats, run as parallel groups",
+            "A measurable goal, agreed at the start and reviewed at the end",
+            "Monthly half-day sessions and pull request reviews",
+            "A second workshop topic in month three",
+          ],
+        },
+      ],
+    },
   },
+  nl: {
+    title: "Angular- en Nx-workshops voor enterprise teams | Heckers",
+    description:
+      "Hands-on workshops over AI-native development, Nx-monorepo's en Angular-architectuur, op je eigen codebase, met als resultaat regels die je build afdwingt.",
+    breadcrumb: "Workshops",
+    hero: {
+      eyebrow: "Workshops · AI, Nx & Angular",
+      note: "Op je eigen codebase. Eén of twee dagen.",
+      title: "Eén team. Eén manier van <em>werken.</em>",
+    },
+    evidence: {
+      title: "Wat de cijfers zeggen",
+      intro: "Geen ervan komt van mij.",
+      stats: [
+        {
+          value: "76%",
+          label: "van de developers gebruikt AI-tools. Minder dan de helft vertrouwt de uitkomst.",
+          source: "Stack Overflow Developer Survey 2024",
+        },
+        {
+          value: "79%",
+          label: "van de Angular-developers zit op de laatste twee versies. Eén op de vijf niet.",
+          source: "Angular developer survey 2024, bijna 10.000 reacties",
+        },
+        {
+          value: "94%",
+          label: "van de medewerkers blijft langer bij een bedrijf dat in hun ontwikkeling investeert.",
+          source: "LinkedIn Workplace Learning Report, 2018",
+        },
+      ],
+      meaning: "Iedereen gebruikt de tools. Bijna geen team heeft afspraken over de regels.",
+    },
+    catalog: {
+      title: "De workshops",
+      intro: "Vier onderwerpen en één op maat voor je team. Elk voorbereid op je eigen codebase.",
+    },
+    finder: {
+      title: "Welke workshop past bij je team?",
+      intro: "Drie vragen. Eén advies.",
+    },
+    outcomes: {
+      title: "Waar je team mee naar huis gaat",
+      items: [
+        {
+          title: "Regels waar het hele team achter staat",
+          detail: "Vastgelegd als decision records, in je repository.",
+        },
+        {
+          title: "Een build die ze afdwingt",
+          detail: "Lintregels en module boundaries, gemerged voordat ik vertrek.",
+        },
+        {
+          title: "Oefeningen uit je eigen code",
+          detail: "Gebouwd op je repository, en je mag ze houden.",
+        },
+        {
+          title: "Een lijst van wat de regels vandaag overtreedt",
+          detail: "Geprioriteerd, zodat het team weet waar het maandag begint.",
+        },
+        {
+          title: "Dertig dagen nazorg",
+          detail: "Antwoord op vragen terwijl het team toepast wat het heeft geleerd.",
+        },
+      ],
+    },
+    process: {
+      title: "Hoe een workshop verloopt",
+      intro: "Ik besteed meer tijd aan het lezen van je code dan ik in de ruimte sta.",
+      deliverablesTitle: "Waar je op kunt rekenen",
+      deliverables: [
+        "Voorbereid op je eigen repository, niet op een demo-app",
+        "Korte uitleg, lange oefeningen",
+        "Elk blok eindigt met een beslissing die het team neemt",
+        "Op locatie of remote, twaalf plekken inbegrepen",
+      ],
+      steps: [
+        {
+          title: "Intake",
+          when: "Twee weken vooraf",
+          copy: "Een gesprek met de lead en de deelnemers: waar het team mee worstelt en waar de app naartoe gaat.",
+        },
+        {
+          title: "Voorbereiding",
+          when: "De week ervoor",
+          copy: "Ik lees je code en bouw daar de oefeningen van: je project graph, je state, je CI.",
+        },
+        {
+          title: "De workshop",
+          when: "Eén of twee dagen",
+          copy: "Alles in je eigen codebase. Elk blok eindigt met wat we vanaf nu doen, en wat dat afdwingt.",
+        },
+        {
+          title: "Beslissingen in de build",
+          when: "Laatste middag",
+          copy: "De afgesproken regels worden lintregels en module boundaries. Gemerged, niet gepland.",
+        },
+        {
+          title: "Nazorg",
+          when: "De maand erna",
+          copy: "Vragen per e-mail terwijl het team het toepast. In Uitgebreid maandelijkse sessies tot het doel is gehaald.",
+        },
+      ],
+    },
+    proof: {
+      title: "Waarom teams mij voor de groep zetten",
+      lede: "De woorden van mensen bij wie ik met hun developers heb gewerkt.",
+    },
+    founderTitle: "Gegeven door de persoon die het boek schreef",
+    faqTitle: "Vragen die ik als eerste hoor",
+    tiers: {
+      title: "Drie manieren om te beginnen",
+      intro: "Afgesproken, afgedwongen of gemeten. Kies hoe ver de verandering moet gaan.",
+      serviceName: "workshops",
+      fixed: `vast, ${vatNote("nl")}`,
+      onQuote: "Op offerte",
+      note: `Minimum en Standaard hebben een vaste prijs voor twaalf plekken, ${vatNote("nl")}; reizen buiten Nederland tegen kostprijs. Elke extra plek kost ${euro(price.extraSeatPerDay, "nl")} per workshopdag. Uitgebreid wordt geoffreerd per doel en groepsgrootte.`,
+      otherLabel: "Vertel me wat je team nodig heeft",
+      list: [
+        {
+          name: "Minimum",
+          tagline: "Eén workshop, voorbereid op je eigen codebase.",
+          duration: "Eén dag, twaalf plekken inbegrepen",
+          includes: [
+            "Intakegesprek en een leesronde door je repository",
+            "Eén volle dag, op locatie of remote",
+            "Oefeningen gebouwd uit je eigen code, geen slides",
+            "Een decision record van één pagina waar het team achter staat",
+          ],
+        },
+        {
+          name: "Standaard",
+          badge: "De keuze van de meeste teams",
+          tagline: "De regels afgesproken, en afgedwongen voordat ik vertrek.",
+          duration: "Twee dagen, twaalf plekken inbegrepen",
+          includes: [
+            "Alles uit Minimum",
+            "De helft van dag twee op je eigen codebase",
+            "Boundary- en lintregels samen geïmplementeerd",
+            "Decision records in de repository",
+            "Dertig dagen vragen stellen na afloop",
+          ],
+        },
+        {
+          name: "Uitgebreid",
+          tagline: "Een hele afdeling op dezelfde regels, op weg naar één meetbaar doel.",
+          duration: "Twee dagen, daarna één kwartaal, elke groepsgrootte",
+          includes: [
+            "Alles uit Standaard",
+            "Onbeperkt aantal plekken, in parallelle groepen",
+            "Een meetbaar doel, afgesproken aan het begin en geëvalueerd aan het eind",
+            "Maandelijkse sessies van een halve dag en pull request reviews",
+            "Een tweede workshoponderwerp in maand drie",
+          ],
+        },
+      ],
+    },
+  },
+});
+
+const { title, description } = copy;
+
+/* The wording of a tier is per language; what it costs and which one is
+   recommended is the same everywhere. */
+const tierPrices = [
+  { amount: euro(price.oneDay, locale), detail: copy.tiers.fixed },
+  { amount: euro(price.twoDays, locale), detail: copy.tiers.fixed },
+  { amount: copy.tiers.onQuote },
 ];
+const tiers = copy.tiers.list.map((tier, index) => ({
+  ...tier,
+  recommended: index === 1,
+  price: tierPrices[index],
+}));
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "Angular and Nx workshops",
+  name: service.name,
+  inLanguage: locale,
   serviceType: "Software development training",
   description,
   url: new URL(service.href, Astro.site).toString(),
@@ -112,7 +398,7 @@ const jsonLd = {
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Workshops",
-    itemListElement: [...WORKSHOPS, TAILORED_WORKSHOP].map((workshop) => ({
+    itemListElement: [...workshops(locale), tailoredWorkshop(locale)].map((workshop) => ({
       "@type": "Offer",
       name: workshop.title,
       description: workshop.description,
@@ -125,44 +411,26 @@ const jsonLd = {
   title={title}
   description={description}
   jsonLd={jsonLd}
-  breadcrumbs={[{ name: "Workshops", path: service.href }]}
+  breadcrumbs={[{ name: copy.breadcrumb, path: service.href }]}
   compactFooter
 >
   {/* 1. The promise */}
   <HeroShell
-    eyebrow="Workshops · AI, Nx & Angular"
+    eyebrow={copy.hero.eyebrow}
     ctaLabel={service.cta}
     subject={service.subject}
-    note="On your own codebase. One or two days."
+    note={copy.hero.note}
   >
     <TeamAlign />
-    <Fragment slot="title">
-      One team. One way of <em>working.</em>
-    </Fragment>
+    <Fragment slot="title" set:html={copy.hero.title} />
   </HeroShell>
 
   {/* 2. The challenge */}
   <EvidenceBand
-    title="What the numbers say"
-    intro="None of them are mine."
-    stats={[
-      {
-        value: "76%",
-        label: "of developers use AI tools. Fewer than half trust the output.",
-        source: "Stack Overflow Developer Survey 2024",
-      },
-      {
-        value: "79%",
-        label: "of Angular developers are on the latest two versions. One in five is not.",
-        source: "Angular developer survey 2024, close to 10,000 responses",
-      },
-      {
-        value: "94%",
-        label: "of employees stay longer at a company that invests in their learning.",
-        source: "LinkedIn Workplace Learning Report, 2018",
-      },
-    ]}
-    meaning="Everyone uses the tools. Almost no team has agreed on the rules."
+    title={copy.evidence.title}
+    intro={copy.evidence.intro}
+    stats={copy.evidence.stats}
+    meaning={copy.evidence.meaning}
   >
     <ProofQuote slot="proof" snippet="ferdiDepth" />
   </EvidenceBand>
@@ -170,114 +438,62 @@ const jsonLd = {
   {/* 3. What we do */}
   <WorkshopCatalog
     tone="dark"
-    title="The workshops"
-    intro="Four topics and one built around your team. Each prepared on your own codebase."
+    title={copy.catalog.title}
+    intro={copy.catalog.intro}
     subject={service.subject}
   />
 
   <WorkshopFinder
-    title="Which workshop fits your team?"
-    intro="Three questions. One recommendation."
+    title={copy.finder.title}
+    intro={copy.finder.intro}
     subject={service.subject}
   />
 
   {/* 4. What you gain */}
   <Outcomes
-    title="What your team leaves with"
-    outcomes={[
-      {
-        title: "Rules the whole team agreed on",
-        detail: "Written down as decision records, in your repository.",
-      },
-      {
-        title: "A build that enforces them",
-        detail: "Lint rules and module boundaries, merged before I leave.",
-      },
-      {
-        title: "Exercises from your own code",
-        detail: "Built from your repository, and yours to keep.",
-      },
-      {
-        title: "A list of what breaks the rules today",
-        detail: "Ranked, so the team knows where to start on Monday.",
-      },
-      {
-        title: "Thirty days of follow-up",
-        detail: "Questions answered while the team applies what it learned.",
-      },
-    ]}
+    title={copy.outcomes.title}
+    outcomes={copy.outcomes.items}
   >
     <WorkshopPhotos slot="aside" />
   </Outcomes>
 
   {/* 5. How we do it */}
   <ProcessSteps
-    title="How a workshop runs"
-    intro="I spend more time reading your code than I spend in the room."
-    deliverablesTitle="What you can count on"
-    deliverables={[
-      "Prepared on your own repository, not on a demo app",
-      "Short explanations, long exercises",
-      "Every block ends in a decision the team makes",
-      "On site or remote, twelve seats included",
-    ]}
-    steps={[
-      {
-        title: "Intake",
-        when: "Two weeks before",
-        copy: "A call with the lead and the attendees: what the team struggles with and where the app is going.",
-      },
-      {
-        title: "Preparation",
-        when: "The week before",
-        copy: "I read your code and build the exercises from it: your project graph, your state, your CI.",
-      },
-      {
-        title: "The workshop",
-        when: "One or two days",
-        copy: "All in your codebase. Every block ends with what we do from now on, and what enforces it.",
-      },
-      {
-        title: "Decisions in the build",
-        when: "Last afternoon",
-        copy: "The agreed rules become lint rules and module boundaries. Merged, not planned.",
-      },
-      {
-        title: "Follow-up",
-        when: "The month after",
-        copy: "Questions by email while the team applies it. In Advanced, monthly sessions until the goal is met.",
-      },
-    ]}
+    title={copy.process.title}
+    intro={copy.process.intro}
+    deliverablesTitle={copy.process.deliverablesTitle}
+    deliverables={copy.process.deliverables}
+    steps={copy.process.steps}
     ctaLabel={service.cta}
     subject={service.subject}
   />
 
   {/* 6. Why us + proof */}
   <ProofRow
-    title="Why teams trust me in the room"
-    lede="The words of people who had me working with their developers."
+    title={copy.proof.title}
+    lede={copy.proof.lede}
     snippets={["nicoAngular", "alexThinkAlong", "marcChallenges"]}
     service="workshops"
   />
 
   {/* 7. Who we are */}
-  <Founder stage="applause" title="Taught by the person who wrote the book" />
+  <Founder stage="applause" title={copy.founderTitle} />
 
   {/* 8. Take the leap */}
   <Faq
     tone="dark"
-    title="Questions I hear first"
-    items={FAQS["workshops"]}
+    title={copy.faqTitle}
+    items={faqs(locale)["workshops"]}
   />
 
   <Tiers
-    title="Three ways to start"
-    intro="Agreed, enforced, or measured. Pick how far the change should go."
-    serviceName="workshops"
+    title={copy.tiers.title}
+    intro={copy.tiers.intro}
+    serviceName={copy.tiers.serviceName}
     subject={service.subject}
     tiers={tiers}
-    note={`Minimum and Standard are fixed for twelve seats, ${VAT_NOTE}; travel outside the Netherlands at cost. Each extra seat is ${euro(price.extraSeatPerDay)} per workshop day. Advanced is quoted per goal and group size.`}
-    otherLabel="Tell me what your team needs"
+    note={copy.tiers.note}
+    otherLabel={copy.tiers.otherLabel}
   />
 
   <ContactDialog />

@@ -1,0 +1,33 @@
+---
+/**
+ * The Dutch case studies: the listing at /nl/case-studies/ and one page
+ * per case study. The same page as the English one, rendered with the
+ * Dutch version of each case study (a case study without a translation is
+ * shown in English).
+ */
+import Page from "../../case-studies/[...slug].astro";
+import {
+  caseStudySlug,
+  getCaseStudies,
+  type CaseStudy,
+} from "../../../lib/case-studies";
+
+interface Props {
+  study?: CaseStudy;
+  studies: CaseStudy[];
+}
+
+export async function getStaticPaths() {
+  const studies = await getCaseStudies("nl");
+  if (studies.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { studies } satisfies Props },
+    ...studies.map((study) => ({
+      params: { slug: caseStudySlug(study) },
+      props: { study, studies } satisfies Props,
+    })),
+  ];
+}
+---
+
+<Page {...Astro.props} />

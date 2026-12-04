@@ -3,6 +3,14 @@ import "../styles/global.scss";
 import type { ImageMetadata } from "astro";
 import { SITE_TITLE } from "../consts";
 import { ogCardPath } from "../lib/og-cards";
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  OG_LOCALES,
+  isTranslated,
+  localePath,
+  useLocale,
+} from "../i18n";
 
 export interface ArticleMeta {
   publishedTime: Date;
@@ -42,6 +50,19 @@ export interface Breadcrumb {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
+// A page that exists in every language names its other versions, so a
+// search engine shows each visitor the one in their language. The English
+// page is also the fallback for every other language.
+const { locale, href } = useLocale(Astro);
+const alternates = isTranslated(Astro.url.pathname)
+  ? LOCALES.map((code) => ({
+      code,
+      url: new URL(localePath(Astro.url.pathname, code), Astro.site),
+    }))
+  : [];
+const fallbackURL = alternates.find((item) => item.code === DEFAULT_LOCALE)?.url;
+const homeName = { en: "Home", nl: "Home" }[locale];
+
 const {
   title,
   description,
@@ -57,7 +78,7 @@ const breadcrumbLd = breadcrumbs?.length
   ? {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [{ name: "Home", path: "/" }, ...breadcrumbs].map(
+      itemListElement: [{ name: homeName, path: href("/") }, ...breadcrumbs].map(
         (crumb, index) => ({
           "@type": "ListItem",
           position: index + 1,
@@ -140,6 +161,17 @@ const UMAMI_WEBSITE_ID = "545aa7d1-96e0-4cc0-b51a-0cebb3e14c39";
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
+{
+  !noindex &&
+    alternates.map((item) => (
+      <link rel="alternate" hreflang={item.code} href={item.url} />
+    ))
+}
+{
+  !noindex && fallbackURL && (
+    <link rel="alternate" hreflang="x-default" href={fallbackURL} />
+  )
+}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -148,7 +180,14 @@ const UMAMI_WEBSITE_ID = "545aa7d1-96e0-4cc0-b51a-0cebb3e14c39";
 
 <!-- Open Graph / Facebook -->
 <meta property="og:site_name" content="Heckers Software" />
-<meta property="og:locale" content="en_US" />
+<meta property="og:locale" content={OG_LOCALES[locale]} />
+{
+  alternates
+    .filter((item) => item.code !== locale)
+    .map((item) => (
+      <meta property="og:locale:alternate" content={OG_LOCALES[item.code]} />
+    ))
+}
 <meta property="og:type" content={type} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />

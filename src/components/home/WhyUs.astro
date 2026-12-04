@@ -13,7 +13,8 @@
 import { Image } from "astro:assets";
 import ProofQuote from "../ProofQuote.astro";
 import speaker from "../../assets/workshop/talk_1.jpg";
-import { AUTHOR, CAPACITY_STATEMENT } from "../../consts";
+import { AUTHOR, capacityStatement } from "../../consts";
+import { useLocale } from "../../i18n";
 import type { SnippetKey } from "../../lib/testimonials";
 
 interface Reason {
@@ -28,32 +29,72 @@ interface Props {
   snippets?: SnippetKey[];
 }
 
-const HOME_REASONS: Reason[] = [
-  {
-    title: "More hands when the work needs them",
-    copy: CAPACITY_STATEMENT,
+const { locale, t } = useLocale(Astro);
+const copy = t<{
+  title: string;
+  reasons: Reason[];
+  quotes: string;
+  photoAlt: string;
+}>({
+  en: {
+    title: "Why companies trust me",
+    reasons: [
+      {
+        title: "More hands when the work needs them",
+        copy: capacityStatement(locale),
+      },
+      {
+        title: "Proven delivery",
+        copy: "I have a track record of delivering projects on time and within budget.",
+      },
+      {
+        title: "You decide after discovery",
+        copy: "Two weeks in, you hold a ranked list and a fixed price. Go ahead, or keep the list.",
+      },
+      {
+        title: "One accountable owner",
+        copy: "The person you talk to is the person who builds, until it is live.",
+      },
+      {
+        title: "No lock-in",
+        copy: "Everything is built in your repositories and you keep control.",
+      },
+    ],
+    quotes: "What clients say",
+    photoAlt: `${AUTHOR.name} speaking on a conference stage`,
   },
-  {
-    title: "Proven delivery",
-    copy: "I have a track record of delivering projects on time and within budget.",
+  nl: {
+    title: "Waarom bedrijven mij vertrouwen",
+    reasons: [
+      {
+        title: "Meer handen als het werk erom vraagt",
+        copy: capacityStatement(locale),
+      },
+      {
+        title: "Bewezen oplevering",
+        copy: "Ik heb een trackrecord van projecten die op tijd en binnen budget zijn opgeleverd.",
+      },
+      {
+        title: "Jij beslist na de discovery",
+        copy: "Na twee weken heb je een geprioriteerde lijst en een vaste prijs. Ga door, of houd de lijst.",
+      },
+      {
+        title: "Eén verantwoordelijke eigenaar",
+        copy: "Degene met wie je praat is degene die bouwt, tot het live staat.",
+      },
+      {
+        title: "Geen lock-in",
+        copy: "Alles wordt in je eigen repositories gebouwd en jij houdt de controle.",
+      },
+    ],
+    quotes: "Wat klanten zeggen",
+    photoAlt: `${AUTHOR.name} spreekt op een conferentiepodium`,
   },
-  {
-    title: "You decide after discovery",
-    copy: "Two weeks in, you hold a ranked list and a fixed price. Go ahead, or keep the list.",
-  },
-  {
-    title: "One accountable owner",
-    copy: "The person you talk to is the person who builds, until it is live.",
-  },
-  {
-    title: "No lock-in",
-    copy: "Everything is built in your repositories and you keep control.",
-  },
-];
+});
 
 const {
-  title = "Why companies trust me",
-  reasons = HOME_REASONS,
+  title = copy.title,
+  reasons = copy.reasons,
   snippets = ["peterChallenges", "ferdiDelivery", "alexProactive"],
 } = Astro.props;
 ---
@@ -74,7 +115,7 @@ const {
         }
       </ul>
 
-      <ul class="quotes" aria-label="What clients say">
+      <ul class="quotes" aria-label={copy.quotes}>
         {
           snippets.map((snippet) => (
             <li>
@@ -88,7 +129,7 @@ const {
     <div class="why__photo">
       <Image
         src={speaker}
-        alt={`${AUTHOR.name} speaking on a conference stage`}
+        alt={copy.photoAlt}
         widths={[560, 840, 1120]}
         sizes="(min-width: 900px) 46vw, 92vw"
         loading="lazy"

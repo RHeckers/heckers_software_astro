@@ -14,6 +14,37 @@
  * behind an accent rule that draws down as it scrolls in.
  */
 import { getSortedPosts, postHref } from "../../lib/blog";
+import { useLocale } from "../../i18n";
+
+/* The articles themselves are in English; only the words around them are
+   translated. */
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    title: "AI driven systems, built and explained",
+    lede: "Working code, written up step by step. Read it before you call.",
+    seriesKind: (count: number) => `Article series, ${count} parts`,
+    seriesCopy:
+      "An Angular dashboard with a chat next to it, where the agent reads what is on screen and changes it through functions you control.",
+    article: "Article",
+    factoryTitle: "The software dark factory",
+    factoryCopy:
+      "Coding agents pick up tickets and open pull requests while nobody watches. A tour of the guard rails that decide what you wake up to.",
+    read: "Read the article",
+  },
+  nl: {
+    title: "AI-gedreven systemen, gebouwd en uitgelegd",
+    lede: "Werkende code, stap voor stap uitgeschreven. Lees het voordat je belt.",
+    seriesKind: (count: number) => `Artikelreeks in het Engels, ${count} delen`,
+    seriesCopy:
+      "Een Angular-dashboard met een chat ernaast, waarin de agent leest wat er op het scherm staat en het aanpast via functies die jij in de hand hebt.",
+    article: "Artikel in het Engels",
+    factoryTitle: "De software dark factory",
+    factoryCopy:
+      "Coding agents pakken tickets op en openen pull requests terwijl niemand kijkt. Een rondgang langs de guard rails die bepalen wat je de volgende ochtend aantreft.",
+    read: "Lees het artikel",
+  },
+});
 
 const posts = await getSortedPosts();
 
@@ -42,23 +73,19 @@ const parts = series.map((post) => {
       <div class="working__inner">
         <header class="working__head">
           <h2 class="working__title" id="working-heading">
-            AI driven systems, built and explained
+            {copy.title}
           </h2>
           <p class="working__lede">
-            Working code, written up step by step. Read it before you call.
+            {copy.lede}
           </p>
         </header>
 
         <ul class="working__list">
           {parts.length > 0 && (
             <li class="work" style="--i: 0">
-              <p class="work__kind">Article series, {parts.length} parts</p>
+              <p class="work__kind">{copy.seriesKind(parts.length)}</p>
               <h3 class="work__title">CopilotKit and Angular</h3>
-              <p class="work__copy">
-                An Angular dashboard with a chat next to it, where the agent
-                reads what is on screen and changes it through functions you
-                control.
-              </p>
+              <p class="work__copy">{copy.seriesCopy}</p>
               <ol class="work__parts">
                 {parts.map((item) => (
                   <li>
@@ -74,15 +101,11 @@ const parts = series.map((post) => {
           )}
           {factory && (
             <li class="work" style="--i: 1">
-              <p class="work__kind">Article</p>
-              <h3 class="work__title">The software dark factory</h3>
-              <p class="work__copy">
-                Coding agents pick up tickets and open pull requests while
-                nobody watches. A tour of the guard rails that decide what
-                you wake up to.
-              </p>
+              <p class="work__kind">{copy.article}</p>
+              <h3 class="work__title">{copy.factoryTitle}</h3>
+              <p class="work__copy">{copy.factoryCopy}</p>
               <a class="work__link" href={postHref(factory)}>
-                Read the article <span aria-hidden="true">&rarr;</span>
+                {copy.read} <span aria-hidden="true">&rarr;</span>
               </a>
             </li>
           )}

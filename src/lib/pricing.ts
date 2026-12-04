@@ -9,6 +9,8 @@
  * enablement, application development) is never priced here; those tiers
  * say "on quote" on the page.
  */
+import { DEFAULT_LOCALE, type Locale, type Localized } from "../i18n";
+
 export const PRICING = {
   assessment: {
     /** One week: structural scan and top-ten findings. */
@@ -28,15 +30,27 @@ export const PRICING = {
      prices, so nothing for it lives here. */
 } as const;
 
-const formatter = new Intl.NumberFormat("en-IE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
+const format = (tag: string) =>
+  new Intl.NumberFormat(tag, {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  });
 
-/** "€4,900" */
-export function euro(amount: number): string {
-  return formatter.format(amount);
+const formatters: Localized<Intl.NumberFormat> = {
+  en: format("en-IE"),
+  nl: format("nl-NL"),
+};
+
+/** "€4,900" in English, "€ 4.900" in Dutch. */
+export function euro(amount: number, locale: Locale = DEFAULT_LOCALE): string {
+  return formatters[locale].format(amount);
 }
 
 export const VAT_NOTE = "excl. VAT";
+
+const VAT_NOTES: Localized<string> = { en: VAT_NOTE, nl: "excl. btw" };
+
+export function vatNote(locale: Locale = DEFAULT_LOCALE): string {
+  return VAT_NOTES[locale];
+}

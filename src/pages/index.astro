@@ -3,10 +3,11 @@ import HeroSection from "../components/HeroSection.astro";
 import {
   AUTHOR,
   COMPANY,
-  HOME_TITLE,
-  SITE_DESCRIPTION,
+  homeTitle,
   profileLinks,
+  siteDescription,
 } from "../consts";
+import { useLocale } from "../i18n";
 import logo from "../assets/logos/logo.png";
 import PageLayout from "../layouts/PageLayout.astro";
 
@@ -43,18 +44,99 @@ import WhoWeAre from "../components/home/WhoWeAre.astro";
 // The homepage is where search engines look for the site's identity: the
 // WebSite entity plus a compact Organization. The full organisation, person
 // and book graph lives on /about and shares the same @id values.
+const { locale, t, href } = useLocale(Astro);
+const title = homeTitle(locale);
+const description = siteDescription(locale);
+
+/* The organisation and the person are the same in every language, so
+   their ids stay on the English URLs; the WebSite entry is this
+   language's home page. */
 const siteUrl = Astro.site?.href ?? "https://heckerssoftware.com/";
+const homeUrl = new URL(href("/"), siteUrl).href;
 const orgId = `${siteUrl}#organization`;
+
+const copy = t({
+  en: {
+    process: {
+      title: "How we work together",
+      intro: "Four steps, one owner, no long silences.",
+      deliverablesTitle: "While I work",
+      deliverables: [
+        "Working software to click through every two weeks",
+        "Tests and deployment through a pipeline from the first sprint",
+        "Your standards, security rules and release process, followed",
+      ],
+      steps: [
+        {
+          title: "Discovery",
+          when: "Week 1–2",
+          copy: "I sit with the people who do the work and find where software and AI save the most. It ends in a ranked list and a fixed price.",
+        },
+        {
+          title: "Development",
+          when: "Every 2 weeks",
+          copy: "Built in your repositories, to your standards, reviewed with you every two weeks.",
+        },
+        {
+          title: "AI integration",
+          when: "Where it earns its place",
+          copy: "Where a model earns its place, I wire it into the workflow with guardrails. Where it does not, I say so.",
+        },
+        {
+          title: "Deployment and handover",
+          when: "Per outcome",
+          copy: "Live in your own cloud account, documented, and handed to your developers.",
+        },
+      ],
+      ctaLabel: "Book a discovery call",
+    },
+  },
+  nl: {
+    process: {
+      title: "Zo werken we samen",
+      intro: "Vier stappen, één eigenaar, geen lange stiltes.",
+      deliverablesTitle: "Terwijl ik werk",
+      deliverables: [
+        "Elke twee weken werkende software om doorheen te klikken",
+        "Tests en deployment via een pipeline vanaf de eerste sprint",
+        "Jouw standaarden, securityregels en releaseproces, gevolgd",
+      ],
+      steps: [
+        {
+          title: "Discovery",
+          when: "Week 1–2",
+          copy: "Ik ga zitten met de mensen die het werk doen en zoek waar software en AI het meeste opleveren. Het eindigt met een geprioriteerde lijst en een vaste prijs.",
+        },
+        {
+          title: "Ontwikkeling",
+          when: "Elke 2 weken",
+          copy: "Gebouwd in jouw repositories, volgens jouw standaarden, en elke twee weken samen met je doorgenomen.",
+        },
+        {
+          title: "AI-integratie",
+          when: "Waar het iets toevoegt",
+          copy: "Waar een model iets toevoegt, sluit ik het met guardrails aan op de workflow. Waar dat niet zo is, zeg ik dat.",
+        },
+        {
+          title: "Deployment en overdracht",
+          when: "Per resultaat",
+          copy: "Live in je eigen cloudaccount, gedocumenteerd en overgedragen aan je developers.",
+        },
+      ],
+      ctaLabel: "Boek een kennismakingsgesprek",
+    },
+  },
+});
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": `${siteUrl}#website`,
-      url: siteUrl,
+      "@id": `${homeUrl}#website`,
+      url: homeUrl,
       name: COMPANY.name,
-      description: SITE_DESCRIPTION,
-      inLanguage: "en",
+      description,
+      inLanguage: locale,
       publisher: { "@id": orgId },
     },
     {
@@ -72,7 +154,7 @@ const jsonLd = {
 };
 ---
 
-<PageLayout title={HOME_TITLE} description={SITE_DESCRIPTION} jsonLd={jsonLd}>
+<PageLayout title={title} description={description} jsonLd={jsonLd}>
   <div class="home">
   {/* 1. The promise */}
   <HeroSection />
@@ -92,37 +174,12 @@ const jsonLd = {
   {/* 5. How we do it */}
   <ProcessSteps
     surface="alt"
-    title="How we work together"
-    intro="Four steps, one owner, no long silences."
-    deliverablesTitle="While I work"
-    deliverables={[
-      "Working software to click through every two weeks",
-      "Tests and deployment through a pipeline from the first sprint",
-      "Your standards, security rules and release process, followed",
-    ]}
-    steps={[
-      {
-        title: "Discovery",
-        when: "Week 1–2",
-        copy: "I sit with the people who do the work and find where software and AI save the most. It ends in a ranked list and a fixed price.",
-      },
-      {
-        title: "Development",
-        when: "Every 2 weeks",
-        copy: "Built in your repositories, to your standards, reviewed with you every two weeks.",
-      },
-      {
-        title: "AI integration",
-        when: "Where it earns its place",
-        copy: "Where a model earns its place, I wire it into the workflow with guardrails. Where it does not, I say so.",
-      },
-      {
-        title: "Deployment and handover",
-        when: "Per outcome",
-        copy: "Live in your own cloud account, documented, and handed to your developers.",
-      },
-    ]}
-    ctaLabel="Book a discovery call"
+    title={copy.process.title}
+    intro={copy.process.intro}
+    deliverablesTitle={copy.process.deliverablesTitle}
+    deliverables={copy.process.deliverables}
+    steps={copy.process.steps}
+    ctaLabel={copy.process.ctaLabel}
     subject="Development"
   />
 

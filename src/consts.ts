@@ -1,7 +1,26 @@
+import { DEFAULT_LOCALE, type Locale, type Localized } from "./i18n";
+
 export const SITE_TITLE = "Heckers Software - Angular, Nx and AI engineering for enterprises";
 export const SITE_DESCRIPTION = "Forward-deployed engineering: a senior engineer who owns the outcome and ships software to production, with AI where it earns its place.";
-/** The homepage <title>: the main offer first, the brand last, under 60 characters. */
-export const HOME_TITLE = "Forward-Deployed Engineering | Heckers Software";
+/** The homepage <title>: the main offer and its promise first, the brand last, under 60 characters. */
+export const HOME_TITLE = "Forward-Deployed Engineering That Ships | Heckers Software";
+
+const SITE_DESCRIPTIONS: Localized<string> = {
+  en: SITE_DESCRIPTION,
+  nl: "Forward-deployed engineering: een senior engineer die eigenaar is van het resultaat en software in productie brengt, met AI waar het iets toevoegt.",
+};
+const HOME_TITLES: Localized<string> = {
+  en: HOME_TITLE,
+  nl: "Forward-Deployed Engineer in Nederland | Heckers Software",
+};
+
+export function siteDescription(locale: Locale = DEFAULT_LOCALE): string {
+  return SITE_DESCRIPTIONS[locale];
+}
+
+export function homeTitle(locale: Locale = DEFAULT_LOCALE): string {
+  return HOME_TITLES[locale];
+}
 
 export const COMPANY = {
   name: "Heckers Software",
@@ -18,6 +37,15 @@ export const COMPANY = {
 /** How bigger assignments are staffed. Said the same way everywhere. */
 export const CAPACITY_STATEMENT =
   "For larger assignments I bring in senior engineers from my network. I stay the lead and your single point of contact.";
+
+const CAPACITY_STATEMENTS: Localized<string> = {
+  en: CAPACITY_STATEMENT,
+  nl: "Voor grotere opdrachten schakel ik senior engineers uit mijn netwerk in. Ik blijf de lead en je vaste aanspreekpunt.",
+};
+
+export function capacityStatement(locale: Locale = DEFAULT_LOCALE): string {
+  return CAPACITY_STATEMENTS[locale];
+}
 
 export const AUTHOR = {
   name: "Roberto Heckers",

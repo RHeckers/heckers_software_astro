@@ -12,6 +12,7 @@ import ProofQuote from "./ProofQuote.astro";
 import type { SnippetKey } from "../lib/testimonials";
 import { caseStudiesForService, caseStudyHref } from "../lib/case-studies";
 import type { ServiceSlug } from "../lib/services";
+import { useLocale } from "../i18n";
 
 interface Props {
   title?: string;
@@ -24,15 +25,29 @@ interface Props {
   service?: ServiceSlug;
 }
 
+const { locale, t } = useLocale(Astro);
+const copy = t({
+  en: {
+    title: "From the people I have worked with",
+    lede: "I deliver every engagement myself. These are the words of people I have worked with.",
+    cases: "The work behind it",
+  },
+  nl: {
+    title: "Van de mensen met wie ik heb gewerkt",
+    lede: "Ik lever elke opdracht zelf op. Dit zijn de woorden van mensen met wie ik heb gewerkt.",
+    cases: "Het werk erachter",
+  },
+});
+
 const {
-  title = "From the people I have worked with",
-  lede = "I deliver every engagement myself. These are the words of people I have worked with.",
+  title = copy.title,
+  lede = copy.lede,
   snippets,
   tone = "dark",
   service,
 } = Astro.props;
 
-const cases = service ? await caseStudiesForService(service) : [];
+const cases = service ? await caseStudiesForService(service, locale) : [];
 ---
 
 <section
@@ -57,7 +72,7 @@ const cases = service ? await caseStudiesForService(service) : [];
     {
       cases.length > 0 && (
         <div class="proof-row__cases">
-          <h3 class="proof-row__cases-title">The work behind it</h3>
+          <h3 class="proof-row__cases-title">{copy.cases}</h3>
           <ul>
             {cases.map((study) => (
               <li>

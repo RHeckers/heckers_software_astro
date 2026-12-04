@@ -7,6 +7,8 @@
  * argument for why it is written this way. The fix is the row that stands
  * out: it is what the reader pays for.
  */
+import { useLocale } from "../../i18n";
+
 interface Finding {
   /** Position in the report, e.g. "Finding 1 of 23". */
   rank: string;
@@ -29,6 +31,26 @@ interface Props {
 }
 
 const { id = "report", title, intro, points, finding, note } = Astro.props;
+
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    label: "Example finding from a report",
+    severity: "High impact",
+    impact: "Impact",
+    evidence: "Evidence",
+    fix: "Fix",
+    effort: "Effort",
+  },
+  nl: {
+    label: "Voorbeeld van een bevinding uit een rapport",
+    severity: "Grote impact",
+    impact: "Impact",
+    evidence: "Onderbouwing",
+    fix: "Oplossing",
+    effort: "Inspanning",
+  },
+});
 ---
 
 <section class="sample" id={id} aria-labelledby={`${id}-heading`}>
@@ -41,20 +63,20 @@ const { id = "report", title, intro, points, finding, note } = Astro.props;
       </ul>
     </div>
 
-    <article class="sheet" aria-label="Example finding from a report">
+    <article class="sheet" aria-label={copy.label}>
       <header class="sheet__head">
         <p class="sheet__rank">{finding.rank}</p>
-        <p class="sheet__severity">High impact</p>
+        <p class="sheet__severity">{copy.severity}</p>
       </header>
       <h3 class="sheet__title">{finding.title}</h3>
 
       <dl class="sheet__fields">
         <div class="sheet__field">
-          <dt>Impact</dt>
+          <dt>{copy.impact}</dt>
           <dd>{finding.impact}</dd>
         </div>
         <div class="sheet__field">
-          <dt>Evidence</dt>
+          <dt>{copy.evidence}</dt>
           <dd>
             <ul class="sheet__evidence">
               {finding.evidence.map((item) => <li>{item}</li>)}
@@ -62,11 +84,11 @@ const { id = "report", title, intro, points, finding, note } = Astro.props;
           </dd>
         </div>
         <div class="sheet__field sheet__field--fix">
-          <dt>Fix</dt>
+          <dt>{copy.fix}</dt>
           <dd>{finding.fix}</dd>
         </div>
         <div class="sheet__field">
-          <dt>Effort</dt>
+          <dt>{copy.effort}</dt>
           <dd>{finding.effort}</dd>
         </div>
       </dl>

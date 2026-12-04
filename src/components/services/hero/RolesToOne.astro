@@ -22,14 +22,24 @@
  * dozen strokes. Pauses off screen and in hidden tabs, and draws the end
  * state as a still for visitors who prefer reduced motion.
  */
-const ROLES = ["Front end", "Back end", "Data", "Pipeline", "Lead"];
+import { useLocale } from "../../../i18n";
+
+const { t } = useLocale(Astro);
+const ROLES = t({
+  en: ["Front end", "Back end", "Data", "Pipeline", "Lead"],
+  nl: ["Front-end", "Back-end", "Data", "Pipeline", "Lead"],
+});
+const copy = t({
+  en: { one: "One expert, with agents", live: "Production" },
+  nl: { one: "Eén expert, met agents", live: "Productie" },
+});
 ---
 
 <div class="fold" data-roles-to-one aria-hidden="true">
   <canvas class="fold__canvas"></canvas>
   {ROLES.map((role) => <span class="fold__role">{role}</span>)}
-  <span class="fold__one">One expert, with agents</span>
-  <span class="fold__live">Production</span>
+  <span class="fold__one">{copy.one}</span>
+  <span class="fold__live">{copy.live}</span>
 </div>
 
 <script>

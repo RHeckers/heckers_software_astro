@@ -3,9 +3,12 @@
  * Faq component renders them (and marks them up as FAQPage data), and
  * llms-full.txt prints them as plain text for AI crawlers. The wording
  * assumes the reader is on the service page the entry belongs to.
+ *
+ * `FAQS` is the English set; `faqs(locale)` gives the set in a language.
  */
-import { CAPACITY_STATEMENT } from "../consts";
-import { PRICING, VAT_NOTE, euro } from "./pricing";
+import { CAPACITY_STATEMENT, capacityStatement } from "../consts";
+import { DEFAULT_LOCALE, type Locale, type Localized } from "../i18n";
+import { PRICING, VAT_NOTE, euro, vatNote } from "./pricing";
 import type { ServiceSlug } from "./services";
 
 export interface FaqItem {
@@ -16,7 +19,9 @@ export interface FaqItem {
 const assessmentPrice = PRICING.assessment;
 const workshopPrice = PRICING.workshops;
 
-export const FAQS: Record<ServiceSlug, readonly FaqItem[]> = {
+type ServiceFaqs = Record<ServiceSlug, readonly FaqItem[]>;
+
+export const FAQS: ServiceFaqs = {
   "forward-deployed-engineering": [
       {
         question:
@@ -137,3 +142,131 @@ export const FAQS: Record<ServiceSlug, readonly FaqItem[]> = {
       },
   ],
 };
+
+const FAQS_NL: ServiceFaqs = {
+  "forward-deployed-engineering": [
+    {
+      question:
+        "Wat is een forward-deployed engineer, en waarom een opdracht in plaats van er een aannemen?",
+      answer:
+        "Een forward-deployed engineer is de rol die de AI-labs en Palantir gebruiken voor een engineer die naar de klant gaat, binnen dat bedrijf werkt en bouwt tot het product oplevert wat het moet opleveren. De goede zijn schaars, duur en gewild, en de meeste bedrijven vinden er in een half jaar zoeken geen. Ik bied dezelfde manier van werken als opdracht: één senior engineer die eigenaar is van het resultaat, met AI als een van de gereedschappen, tegen een vaste prijs per resultaat in plaats van een salaris, met alles vastgelegd in jouw repositories zodat er niets in één hoofd blijft zitten, en met senior engineers uit mijn netwerk als een opdracht meer handen vraagt. Je krijgt het eigenaarschap van de rol zonder de werving, de loonlijst of de zoektocht.",
+    },
+    {
+      question:
+        "We weten al wat we gebouwd willen hebben. Is discovery dan nog nodig?",
+      answer:
+        "Niet de volle twee weken. Ik besteed een paar dagen aan het afbakenen van wat je me geeft: de integraties die het raakt, de mensen die het gaan gebruiken, wat klaar betekent in productie. Daarna krijg je een vaste prijs en een planning. Als bij het afbakenen iets naar boven komt dat meer waard is dan de oorspronkelijke vraag, zeg ik dat en beslis jij.",
+    },
+    {
+      question:
+        "We weten niet waar AI in ons bedrijf past. Is dat een probleem?",
+      answer:
+        "Dat is het normale beginpunt, en daar is discovery voor. Ik ga zitten bij de mensen die het werk doen en zoek de stappen die traag of duur zijn. Een deel daarvan is werk voor AI: documenten lezen, verzoeken classificeren, antwoorden voorbereiden. Veel andere niet, die vragen gewone software of een integratie. Ik rangschik op rendement, niet op technologie, en ik zeg het als een model niets toevoegt.",
+    },
+    {
+      question: "Vaste prijs of uurtje-factuurtje?",
+      answer:
+        "Vaste prijs per resultaat, in elke variant. Voor een resultaat dat je me aanreikt bepalen een paar dagen afbakenen de prijs; voor werk dat ik vind doet de discovery van twee weken dat. Beide zijn kort en worden apart geprijsd, dus je betaalt nooit voor bouwwerk dat niet is afgebakend. In de variant Uitgebreid worden de resultaten per kwartaal gepland, elk met een eigen prijs.",
+    },
+    {
+      question: "Van wie zijn de code, de modellen en de data?",
+      answer:
+        "Van jou, vanaf de eerste commit. Alles staat in jouw repositories, jouw pipelines en jouw cloudaccount, inclusief de prompts, evaluatiesets en configuratie achter elke AI-functie. Jouw data traint nooit andermans model. Als we morgen uit elkaar gaan, raak je niets kwijt behalve mij.",
+    },
+    {
+      question: "Wat gebeurt er als je weggaat?",
+      answer:
+        "Je developers krijgen een werksessie, niet alleen documentatie, en de beslissingen die we namen staan op papier, met de lint-regels die ze afdwingen. Daarna kies jij: zelf beheren, mij op afroep houden, of samen het volgende resultaat van de lijst oppakken. Er is geen onderhoudscontract waar je niet op rekende, en de workshops zijn er voor teams die het tempo zelf willen vasthouden.",
+    },
+    {
+      question: "Hoe past dit bij onze security- en compliance-teams?",
+      answer:
+        "Ik betrek ze bij de discovery, niet pas bij de goedkeuring. Jullie richtlijnen, reviewproces en release gates gelden voor mij net zoals voor jullie eigen developers, en dat geldt ook voor hoe een AI-functie met data omgaat. Ik heb gewerkt onder de eisen van energiebedrijven, zorg, defensie en overheid. Heb je zulke eisen nog niet, dan zet ik verstandige standaarden neer, zodat je niet het bedrijf wordt dat security pas na het lek toevoegt.",
+    },
+    {
+      question: "Kun je in onze bestaande Angular- of Nx-workspace werken?",
+      answer:
+        "Dat is het meest voorkomende geval. Ik bouw in jullie workspace, respecteer de module boundaries en help ze aan te brengen waar ze ontbreken. Is de codebase zelf het probleem, dan is het architecture assessment de plek om te beginnen: een blik van buitenaf met een vaste scope, die het eerste deel van de discovery wordt.",
+    },
+    {
+      question: "Wie doet het werk eigenlijk?",
+      answer: `Ik: Roberto Heckers, degene die je als eerste spreekt. Eén senior engineer die de hele stack kent, met coding agents die het typewerk doen, houdt de communicatie direct en de beslissingen consistent. ${capacityStatement("nl")}`,
+    },
+    {
+      question:
+        "We zijn een startup met een idee en nog geen developers. Is dat te vroeg?",
+      answer:
+        "Nee. Dat is het moment waarop het meeste geld wordt bespaard of verspild. Discovery brengt het idee terug tot een eerste versie die echte gebruikers kunnen proberen, en ik zet de repositories, de pipeline en het cloudaccount vanaf dag één op jouw naam, zodat wie je later aanneemt in een werkend project stapt in plaats van in de black box van een leverancier.",
+    },
+  ],
+  "architecture-assessment": [
+    {
+      question: "We hebben al senior developers. Waarom een blik van buitenaf?",
+      answer:
+        "Omdat zij het gebouwd hebben, en niemand kan zijn eigen tekst proeflezen. Je seniors kennen de geschiedenis achter elke beslissing, en juist daardoor zien ze de beslissing niet meer. Een lezer van buiten heeft geen geschiedenis, alleen de code en de kosten. De beste assessments die ik deed waren voor teams met sterke seniors: het rapport gaf ze het mandaat om op te lossen wat ze al vermoedden.",
+    },
+    {
+      question: "Verstoort dit het team?",
+      answer:
+        "Ik heb leestoegang tot de repository nodig, een kick-off en ongeveer een uur per persoon die ik interview. In totaal drie tot vijf uur van je team over het hele assessment, plus de roadmapsessie aan het eind. Geen feature freeze, geen branch die ik blokkeer.",
+    },
+    {
+      question:
+        "Onze codebase draait niet op Nx, of op een oudere Angular-versie.",
+      answer:
+        "Dat komt vaak voor en is geen probleem. Ik beoordeel gewone Angular-workspaces net zo vaak als Nx-workspaces, en bij oudere versies is het upgradepad meestal een van de waardevolste onderdelen van het rapport.",
+    },
+    {
+      question: "Is dit een manier om ons de uitvoering te verkopen?",
+      answer:
+        "Nee. De roadmap is zo geschreven dat je eigen team hem kan uitvoeren, en de meeste teams doen dat. De variant Uitgebreid, waarin ik de belangrijkste bevindingen zelf oplos, is er voor teams die daar zelf geen capaciteit voor hebben, niet als de bedoelde vervolgstap.",
+    },
+    {
+      question: "Hoe zit het met vertrouwelijkheid?",
+      answer:
+        "Ik teken jullie NDA voordat ik één regel code zie. De toegang wordt aan het eind ingetrokken, en het rapport is alleen van jullie.",
+    },
+    {
+      question: "Wat kost het?",
+      answer: `Het assessment Minimum kost ${euro(assessmentPrice.minimum, "nl")} en het assessment Standaard ${euro(assessmentPrice.standard, "nl")}, beide ${vatNote("nl")} en vast voor workspaces tot ongeveer vijftig projecten. Voor grotere workspaces krijg je een vaste offerte na een gesprek van dertig minuten. In beide gevallen ken je het bedrag voordat ik begin, en het verandert niet tijdens het assessment. Uitvoering in de variant Uitgebreid wordt geoffreerd na de roadmap, als de omvang van het werk bekend is.`,
+    },
+  ],
+  workshops: [
+    {
+      question: "Onze developers zijn senior. Is dit te basic voor ze?",
+      answer:
+        "De workshops zijn voor teams die al Angular in productie hebben; dat is de aanname achter elke oefening. Senior teams halen er het meeste uit, omdat het werk op hun eigen code gebeurt en het gesprek over hun eigen beslissingen gaat, niet over de basis.",
+    },
+    {
+      question: "Op locatie of remote?",
+      answer:
+        "Beide werken. Op locatie is beter voor de gesprekken met het hele team, remote is makkelijker te plannen over meerdere locaties. Bij workshops van twee dagen heb ik het liefst minstens één dag op locatie.",
+    },
+    {
+      question: "Hoeveel mensen?",
+      answer: `Zoveel als je hebt. Twaalf plekken zitten in elke variant; elke extra plek kost ${euro(workshopPrice.extraSeatPerDay, "nl")} per workshopdag, ${vatNote("nl")}. Boven ongeveer vijftien mensen splits ik de groep in parallelle groepen, zodat de oefeningen hands-on blijven en elke groep aan zijn eigen deel van de codebase kan werken. Een hele afdeling op dezelfde regels krijgen is waar de variant Uitgebreid voor is.`,
+    },
+    {
+      question: "Moeten we iets voorbereiden?",
+      answer:
+        "Leestoegang tot de repository twee weken van tevoren, een intakegesprek en een ruimte of een videolink. De rest doe ik. Deelnemers nemen een laptop mee waarop het project draait.",
+    },
+    {
+      question: "Kunnen we onderwerpen combineren?",
+      answer:
+        "Ja, en de meeste workshops van twee dagen doen dat. AI-Native Development en Building AI-Driven Front-End Systems zijn de meest gekozen combinatie; de Nx-workshop en Enterprise Angular Architecture ook. Ik zeg eerlijk wat er in de tijd past.",
+    },
+    {
+      question: "In welke taal?",
+      answer:
+        "Nederlands of Engels, wat het team prettiger vindt. Het materiaal is in het Engels.",
+    },
+  ],
+};
+
+const BY_LOCALE: Localized<ServiceFaqs> = { en: FAQS, nl: FAQS_NL };
+
+/** The questions and answers of every service, in the given language. */
+export function faqs(locale: Locale = DEFAULT_LOCALE): ServiceFaqs {
+  return BY_LOCALE[locale];
+}

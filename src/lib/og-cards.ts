@@ -44,6 +44,36 @@ export const OG_CARDS: readonly OgCard[] = [
     headline: "Hands-on training on your own codebase, so your team keeps the pace",
   },
   {
+    key: "nl-home",
+    path: "/nl/",
+    eyebrow: "Forward-deployed engineering",
+    headline: "Software die in productie komt",
+  },
+  {
+    key: "nl-about",
+    path: "/nl/about/",
+    eyebrow: "Over Heckers Software",
+    headline: "Eén senior engineer, van begin tot eind verantwoordelijk",
+  },
+  {
+    key: "nl-forward-deployed-engineering",
+    path: "/nl/services/forward-deployed-engineering/",
+    eyebrow: "Forward-deployed engineering",
+    headline: "Van discovery tot deployment, met één eigenaar van het resultaat",
+  },
+  {
+    key: "nl-architecture-assessment",
+    path: "/nl/services/architecture-assessment/",
+    eyebrow: "Architecture assessment",
+    headline: "Een geprioriteerd rapport en een roadmap voor je Angular- of Nx-codebase",
+  },
+  {
+    key: "nl-workshops",
+    path: "/nl/services/workshops/",
+    eyebrow: "Angular- en Nx-workshops",
+    headline: "Hands-on training op je eigen codebase, zodat je team het tempo vasthoudt",
+  },
+  {
     key: "blog",
     path: "/blog/",
     eyebrow: "Blog",

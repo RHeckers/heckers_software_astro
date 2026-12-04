@@ -21,8 +21,13 @@
  */
 import { Image } from "astro:assets";
 import CountUp from "../CountUp.astro";
-import { RESULTS, type Result } from "../../lib/results";
-import { getCaseStudies } from "../../lib/case-studies";
+import { results, type Result } from "../../lib/results";
+import {
+  caseStudyHref,
+  caseStudySlug,
+  getCaseStudies,
+} from "../../lib/case-studies";
+import { useLocale } from "../../i18n";
 import vattenfall from "../../assets/logos/on-dark/vattenfall_logo.png";
 import marel from "../../assets/logos/on-dark/marel_logo.png";
 import wgk from "../../assets/logos/on-dark/wgk-antwerpen.png";
@@ -33,7 +38,28 @@ import defensie from "../../assets/logos/on-dark/ministerie_van_defensie_logo.pn
 
 /* Only case studies a visitor may see are linked: none while they are
    all drafts in a production build. */
-const published = new Set((await getCaseStudies()).map((study) => study.id));
+const { locale, t, href } = useLocale(Astro);
+const copy = t({
+  en: {
+    title: "Results at clients",
+    all: "All case studies",
+    more: "Read the case study",
+    others: "Also delivered for",
+  },
+  nl: {
+    title: "Resultaten bij klanten",
+    all: "Alle cases",
+    more: "Lees de case",
+    others: "Ook opgeleverd voor",
+  },
+});
+
+const published = new Map(
+  (await getCaseStudies(locale)).map((study) => [
+    caseStudySlug(study),
+    caseStudyHref(study, locale),
+  ]),
+);
 
 /* The logo of each client with a result. `scale` enlarges a logo whose
    type is too small to read at the shared height. */
@@ -54,11 +80,11 @@ const others = [
 
 <div class="results">
   <header class="results__head">
-    <h3 class="results__title" id="results-heading">Results at clients</h3>
+    <h3 class="results__title" id="results-heading">{copy.title}</h3>
     {
       published.size > 0 && (
-        <a class="results__all" href="/case-studies/" target="_blank" rel="noopener">
-          All case studies <span aria-hidden="true">&rarr;</span>
+        <a class="results__all" href={href("/case-studies/")} target="_blank" rel="noopener">
+          {copy.all} <span aria-hidden="true">&rarr;</span>
         </a>
       )
     }
@@ -66,7 +92,7 @@ const others = [
 
   <ul class="results__list" aria-labelledby="results-heading">
     {
-      RESULTS.map((result, index) => (
+      results(locale).map((result, index) => (
         <li class="result" style={`--i: ${index}; --scale: ${LOGOS[result.id].scale ?? 1}`}>
           <p class="result__logo">
             <Image
@@ -83,8 +109,8 @@ const others = [
           <p class="result__label">{result.label}</p>
           {published.has(result.caseStudy) ? (
             <p class="result__more">
-              <a href={`/case-studies/${result.caseStudy}/`} target="_blank" rel="noopener">
-                Read the case study <span aria-hidden="true">&rarr;</span>
+              <a href={published.get(result.caseStudy)} target="_blank" rel="noopener">
+                {copy.more} <span aria-hidden="true">&rarr;</span>
               </a>
             </p>
           ) : (
@@ -96,7 +122,7 @@ const others = [
   </ul>
 
   <div class="results__others">
-    <p class="results__others-title" id="others-title">Also delivered for</p>
+    <p class="results__others-title" id="others-title">{copy.others}</p>
     <ul aria-labelledby="others-title">
       {
         others.map((client) => (

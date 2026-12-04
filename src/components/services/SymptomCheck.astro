@@ -20,6 +20,8 @@
  * urgent verdict, and gets milder as they take items away. Used where the
  * page argues that most companies already have most of the symptoms.
  */
+import { useLocale } from "../../i18n";
+
 interface Verdict {
   /** Lowest score (inclusive) at which this verdict applies. */
   min: number;
@@ -53,6 +55,22 @@ const {
   preChecked = false,
   spaced = false,
 } = Astro.props;
+
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    of: "of",
+    startTitle: "Tick what is true for your team.",
+    startCopy:
+      "Be honest. Nobody is watching, and the list is worth more than the score.",
+  },
+  nl: {
+    of: "van",
+    startTitle: "Vink aan wat voor jouw team geldt.",
+    startCopy:
+      "Wees eerlijk. Niemand kijkt mee, en de lijst is meer waard dan de score.",
+  },
+});
 
 const total = items.length;
 const sorted = [...verdicts].sort((a, b) => a.min - b.min);
@@ -102,7 +120,7 @@ const initialVerdict = preChecked
     >
       <p class="score__count">
         <span class="score__n" data-count>{initialCount}</span>
-        <span class="score__of">of {total}</span>
+        <span class="score__of">{copy.of} {total}</span>
       </p>
       <div class="meter" aria-hidden="true">
         <span
@@ -112,11 +130,8 @@ const initialVerdict = preChecked
       </div>
 
       <div class="verdict" data-initial hidden={preChecked}>
-        <p class="verdict__title">Tick what is true for your team.</p>
-        <p class="verdict__copy">
-          Be honest. Nobody is watching, and the list is worth more than the
-          score.
-        </p>
+        <p class="verdict__title">{copy.startTitle}</p>
+        <p class="verdict__copy">{copy.startCopy}</p>
       </div>
       {
         sorted.map((verdict) => (

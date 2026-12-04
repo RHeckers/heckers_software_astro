@@ -14,41 +14,73 @@
  * stays readable). Scroll-driven CSS, no script; fully
  * drawn where that is unsupported or motion is reduced.
  */
+import { useLocale } from "../../i18n";
 
-const pains = [
-  {
-    title: "The backlog grows faster than the team.",
-    copy: "The work that would save the most waits behind the work that keeps the lights on.",
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    title: "The work that would change the most never ships.",
+    lead: "The idea is rarely the problem. The last mile is: getting it into your systems, your data and the hands of the people who use it.",
+    ask: "Sound familiar?",
+    pains: [
+      {
+        title: "The backlog grows faster than the team.",
+        copy: "The work that would save the most waits behind the work that keeps the lights on.",
+      },
+      {
+        title: "The pilot worked. Production never came.",
+        copy: "It was never wired into your systems and your data, so nobody uses it.",
+      },
+      {
+        title: "Nobody owns the outcome.",
+        copy: "The consultant left a report, the vendor left a tool, and the last mile is still yours.",
+      },
+      {
+        title: "Every month of waiting costs more.",
+        copy: "People keep doing by hand what software should do, while others automate it.",
+      },
+    ],
   },
-  {
-    title: "The pilot worked. Production never came.",
-    copy: "It was never wired into your systems and your data, so nobody uses it.",
+  nl: {
+    title: "Het werk dat het meeste zou veranderen, komt nooit live.",
+    lead: "Het idee is zelden het probleem. De laatste kilometer wel: het in je systemen krijgen, bij je data en in handen van de mensen die ermee werken.",
+    ask: "Klinkt dit bekend?",
+    pains: [
+      {
+        title: "De backlog groeit sneller dan het team.",
+        copy: "Het werk dat het meeste zou besparen, wacht achter het werk dat de boel draaiend houdt.",
+      },
+      {
+        title: "De pilot werkte. Productie kwam er nooit.",
+        copy: "Het is nooit aangesloten op je systemen en je data, dus niemand gebruikt het.",
+      },
+      {
+        title: "Niemand is eigenaar van het resultaat.",
+        copy: "De consultant liet een rapport achter, de leverancier een tool, en de laatste kilometer ligt nog steeds bij jou.",
+      },
+      {
+        title: "Elke maand wachten kost meer.",
+        copy: "Mensen blijven met de hand doen wat software hoort te doen, terwijl anderen het automatiseren.",
+      },
+    ],
   },
-  {
-    title: "Nobody owns the outcome.",
-    copy: "The consultant left a report, the vendor left a tool, and the last mile is still yours.",
-  },
-  {
-    title: "Every month of waiting costs more.",
-    copy: "People keep doing by hand what software should do, while others automate it.",
-  },
-];
+});
+const pains = copy.pains;
 ---
 
 <section class="challenge" aria-labelledby="challenge-heading">
   <div class="challenge__inner">
     <div class="challenge__claim">
       <h2 class="challenge__title" id="challenge-heading">
-        The work that would change the most never ships.
+        {copy.title}
       </h2>
       <p class="challenge__lead">
-        The idea is rarely the problem. The last mile is: getting it into
-        your systems, your data and the hands of the people who use it.
+        {copy.lead}
       </p>
     </div>
 
     <div class="challenge__pains">
-      <p class="challenge__ask">Sound familiar?</p>
+      <p class="challenge__ask">{copy.ask}</p>
       <ol class="pains">
         {
           pains.map((pain, index) => (

@@ -13,6 +13,8 @@
  * and stays there; hovering a node lights up its dependencies via
  * generated `:has()` rules.
  */
+import { useLocale } from "../../i18n";
+
 interface Props {
   /** Extra class for the figure, so the page can place it in its grid.
       The page's scoped-style attribute arrives with it and is spread
@@ -26,10 +28,28 @@ interface Props {
   caption: string;
 }
 
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    before: "Today",
+    after: "After my work",
+    cycles: "circular dependencies",
+    label:
+      "An Nx project graph alternating between a tangle of circular dependencies and the same workspace untangled into a one-directional graph: applications depend on feature libraries, which depend on shared libraries.",
+  },
+  nl: {
+    before: "Vandaag",
+    after: "Na mijn werk",
+    cycles: "circulaire dependencies",
+    label:
+      "Een Nx-projectgraaf die wisselt tussen een kluwen van circulaire dependencies en dezelfde workspace, ontward tot een graaf met één richting: applicaties hangen af van feature-libraries, en die hangen af van gedeelde libraries.",
+  },
+});
+
 const {
   class: className,
-  before = "Today",
-  after = "After my work",
+  before = copy.before,
+  after = copy.after,
   caption,
   ...rest
 } = Astro.props;
@@ -131,16 +151,16 @@ const hoverCss = nodes
 <figure class:list={["nx-graph", className]} {...rest}>
   <div class="graph-status">
     <span class="graph-status__before" aria-hidden="true">
-      <i></i>{before}: {cycles.length} circular dependencies
+      <i></i>{before}: {cycles.length} {copy.cycles}
     </span>
     <span class="graph-status__after">
-      <i></i>{after}: 0 circular dependencies
+      <i></i>{after}: 0 {copy.cycles}
     </span>
   </div>
   <svg
     viewBox="0 0 560 400"
     role="img"
-    aria-label="An Nx project graph alternating between a tangle of circular dependencies and the same workspace untangled into a one-directional graph: applications depend on feature libraries, which depend on shared libraries."
+    aria-label={copy.label}
   >
     <defs>
       <marker

@@ -8,6 +8,8 @@
  * Source for the closing line: MIT NANDA, The GenAI Divide 2025 (external
  * partnerships reached deployment about twice as often as internal builds).
  */
+import { useLocale } from "../../i18n";
+
 interface Change {
   before: string;
   after: string;
@@ -22,32 +24,77 @@ interface Props {
   tone?: "dark" | "light";
 }
 
-const HOME_CHANGES: Change[] = [
-  {
-    before: "A pilot nobody uses",
-    after: "Software and AI live in production",
-    detail: "Wired into your systems and used on a Monday morning.",
+const { t } = useLocale(Astro);
+const copy = t<{
+  title: string;
+  changes: Change[];
+  before: string;
+  after: string;
+  proof: string;
+}>({
+  en: {
+    title: "How your company improves",
+    changes: [
+      {
+        before: "A pilot nobody uses",
+        after: "Software and AI live in production",
+        detail: "Wired into your systems and used on a Monday morning.",
+      },
+      {
+        before: "A backlog that only grows",
+        after: "The highest-impact work shipped",
+        detail: "Working software to click through every two weeks.",
+      },
+      {
+        before: "Invoices without an end",
+        after: "A fixed price per outcome",
+        detail: "Agreed before I build. The number does not change.",
+      },
+      {
+        before: "Knowledge that walks out the door",
+        after: "A team that learns and grows",
+        detail: "Code, pipelines and decisions in your repositories, and your developers trained on them.",
+      },
+    ],
+    before: "Before: ",
+    after: "After: ",
+    proof:
+      "Companies that bring in an outside partner reach production about twice as often as those that build alone.",
   },
-  {
-    before: "A backlog that only grows",
-    after: "The highest-impact work shipped",
-    detail: "Working software to click through every two weeks.",
+  nl: {
+    title: "Zo gaat je bedrijf erop vooruit",
+    changes: [
+      {
+        before: "Een pilot die niemand gebruikt",
+        after: "Software en AI live in productie",
+        detail: "Aangesloten op je systemen en in gebruik op maandagochtend.",
+      },
+      {
+        before: "Een backlog die alleen maar groeit",
+        after: "Het werk met de meeste impact opgeleverd",
+        detail: "Elke twee weken werkende software om doorheen te klikken.",
+      },
+      {
+        before: "Facturen zonder einde",
+        after: "Een vaste prijs per resultaat",
+        detail: "Afgesproken voordat ik bouw. Het bedrag verandert niet.",
+      },
+      {
+        before: "Kennis die de deur uit loopt",
+        after: "Een team dat leert en groeit",
+        detail: "Code, pipelines en beslissingen in je eigen repositories, en je developers erin getraind.",
+      },
+    ],
+    before: "Voor: ",
+    after: "Na: ",
+    proof:
+      "Bedrijven die een externe partner inschakelen, halen productie ongeveer twee keer zo vaak als bedrijven die alleen bouwen.",
   },
-  {
-    before: "Invoices without an end",
-    after: "A fixed price per outcome",
-    detail: "Agreed before I build. The number does not change.",
-  },
-  {
-    before: "Knowledge that walks out the door",
-    after: "A team that learns and grows",
-    detail: "Code, pipelines and decisions in your repositories, and your developers trained on them.",
-  },
-];
+});
 
 const {
-  title = "How your company improves",
-  changes = HOME_CHANGES,
+  title = copy.title,
+  changes = copy.changes,
   tone = "dark",
 } = Astro.props;
 ---
@@ -61,7 +108,7 @@ const {
         changes.map((item) => (
           <li class="change">
             <p class="change__before">
-              <span class="sr-only">Before: </span>
+              <span class="sr-only">{copy.before}</span>
               <span class="change__strike">{item.before}</span>
             </p>
             <span class="change__arrow" aria-hidden="true">
@@ -69,7 +116,7 @@ const {
             </span>
             <div class="change__after">
               <h3 class="change__title">
-                <span class="sr-only">After: </span>
+                <span class="sr-only">{copy.after}</span>
                 {item.after}
               </h3>
               <p class="change__detail">{item.detail}</p>
@@ -80,8 +127,7 @@ const {
     </ul>
 
     <p class="gains__proof">
-      Companies that bring in an outside partner reach production about twice
-      as often as those that build alone.
+      {copy.proof}
       <span class="gains__source">MIT NANDA, 2025</span>
     </p>
   </div>

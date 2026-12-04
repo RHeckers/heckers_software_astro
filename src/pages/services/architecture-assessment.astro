@@ -21,6 +21,9 @@
  *
  * The contact form opens in a dialog from every call to action and the
  * footer is the compact one, so the last thing a reader sees is the price.
+ *
+ * All the copy of the page is in `copy` below, once per language; the
+ * markup under it is the same for both.
  */
 import PageLayout from "../../layouts/PageLayout.astro";
 import HeroShell from "../../components/services/hero/HeroShell.astro";
@@ -34,72 +37,474 @@ import SymptomCheck from "../../components/services/SymptomCheck.astro";
 import ProcessSteps from "../../components/services/ProcessSteps.astro";
 import Tiers from "../../components/services/Tiers.astro";
 import Faq from "../../components/services/Faq.astro";
-import { FAQS } from "../../lib/faqs";
+import { faqs } from "../../lib/faqs";
 import ProofQuote from "../../components/ProofQuote.astro";
 import ProofRow from "../../components/ProofRow.astro";
 import ContactDialog from "../../components/ContactDialog.astro";
 import { COMPANY } from "../../consts";
+import { useLocale } from "../../i18n";
 import { getService } from "../../lib/services";
-import { PRICING, VAT_NOTE, euro } from "../../lib/pricing";
+import { PRICING, VAT_NOTE, euro, vatNote } from "../../lib/pricing";
 
-const service = getService("architecture-assessment");
+const { locale, t } = useLocale(Astro);
+const service = getService("architecture-assessment", locale);
 const price = PRICING.assessment;
 
-const title = "Angular & Nx Architecture Assessment | Heckers Software";
-const description =
-  "A fixed-scope assessment of your Angular or Nx codebase by a senior engineer: every finding ranked by cost, with the fix, and a roadmap your team can execute.";
+const copy = t({
+  en: {
+    title: "Angular & Nx Architecture Assessment | Heckers Software",
+    description:
+      "A fixed-scope assessment of your Angular or Nx codebase by a senior engineer: every finding ranked by cost, with the fix, and a roadmap your team can execute.",
+    breadcrumb: "Architecture assessment",
+    schema: {
+      name: "Architecture assessment for Angular and Nx",
+      serviceType: "Software architecture assessment",
+      catalog: "Assessment tiers",
+      offer: (tier: string) => `${tier} assessment`,
+    },
+    hero: {
+      eyebrow: "Architecture assessment · Angular & Nx",
+      note: "Fixed price. Two to three weeks.",
+      title: "Know what your codebase <em>costs you.</em>",
+    },
+    evidence: {
+      title: "What the numbers say",
+      intro: "None of them are mine.",
+      stats: [
+        {
+          value: "42%",
+          label: "of developer time goes to maintenance and bad code.",
+          source: "Stripe, The Developer Coefficient",
+        },
+        {
+          value: "10–20%",
+          label: "of the budget for new products is diverted to technical debt.",
+          source: "McKinsey, Tech debt: reclaiming tech equity",
+        },
+        {
+          value: "20–40%",
+          label: "of the value of a technology estate is technical debt.",
+          source: "McKinsey, Tech debt: reclaiming tech equity",
+        },
+      ],
+      meaning:
+        "The money is spent either way. The question is whether you know where.",
+    },
+    check: {
+      title: "Fourteen signs your Angular or Nx architecture is costing you",
+      intro: "Untick what you can honestly rule out. What is left is your score.",
+      items: [
+        "A one-line change rebuilds and retests the whole workspace instead of only what it touched.",
+        "Nobody can say with confidence which libraries an app depends on without opening the code.",
+        "Barrel files (index.ts) re-export whole folders for convenience.",
+        "There is a shared or utils library that almost everything imports from.",
+        "Bugs get fixed in one place and reappear in another.",
+        "The Angular upgrade has been planned for after this release, for the third release in a row.",
+        "The same piece of state lives in a service, a store and a component input at once.",
+        "Tests are green, yet production incidents come from code that had tests.",
+        "New developers need more than a month before their first confident merge.",
+        "Estimates for small changes are consistently wrong by a factor of two or more.",
+        "Certain files are only touched by one person, because nobody else dares.",
+        "Lazy loading exists on paper, but the initial bundle keeps growing.",
+        "Lint rules exist, but nothing in the build enforces which library may import which.",
+        'The words "we should refactor" have been said about the same module for over a year.',
+      ],
+      verdicts: [
+        {
+          min: 0,
+          title: "Healthy, for now.",
+          copy: "Keep the discipline. An assessment now is the cheapest one you will ever buy.",
+        },
+        {
+          min: 3,
+          title: "Early decay.",
+          copy: "The cost is still invisible in your planning. This is when it is cheapest to fix.",
+        },
+        {
+          min: 6,
+          title: "Compounding.",
+          copy: "Your team pays the maintenance tax every sprint, and the fix grows every quarter.",
+        },
+        {
+          min: 10,
+          title: "Critical.",
+          copy: "Feature work is mostly archaeology. You probably do not need a rewrite. You do need a diagnosis.",
+        },
+      ],
+      cta: "Talk about your score",
+    },
+    approach: {
+      title: "I read the code. You get the roadmap.",
+      lede: "A senior engineer, from the outside, in two to three weeks.",
+      verbs: [
+        { verb: "Read", rest: "every project, dependency and boundary" },
+        { verb: "Rank", rest: "each finding by what it costs you" },
+        { verb: "Roadmap", rest: "the fixes for your own team" },
+      ],
+      graph: {
+        before: "Found",
+        after: "After the roadmap",
+        caption:
+          "Your project graph, before and after. Hover a project to see what it depends on.",
+      },
+    },
+    report: {
+      title: "Every finding comes with its cost and its fix",
+      intro: "One page per finding. Sorted by what it costs you.",
+      points: [
+        "Ranked by cost per month, not by how ugly the code looks",
+        "The concrete fix, with your library and file names in it",
+        "An effort estimate your team can put in a sprint",
+      ],
+      finding: {
+        rank: "Finding 1 of 23",
+        title: "One shared library is imported by 71% of the workspace",
+        impact:
+          "Every change to libs/shared rebuilds 38 of 52 projects. About forty minutes of CI per pull request.",
+        evidence: [
+          "Imported by 37 of 52 projects",
+          "Average CI run: 41 minutes",
+          "11 of the last 30 incidents trace back to it",
+        ],
+        fix: "Split it into domain libraries and a thin ui-kit. Enforce the split with tags and the boundary lint rule.",
+        effort: "Three to four developer-days, over two sprints",
+      },
+      note: "Anonymised example from a Standard assessment. Names and numbers changed.",
+    },
+    process: {
+      title: "How the assessment runs",
+      intro: "Fixed scope. Fixed price. A few hours of your team's time.",
+      deliverablesTitle: "What you receive",
+      deliverables: [
+        "A report with every finding ranked by cost, with fix and effort",
+        "A dependency and boundary map with the violations marked",
+        "An upgrade path for your Angular and Nx versions",
+        "A roadmap sized to your team, and thirty days of follow-up",
+      ],
+      steps: [
+        {
+          title: "Kickoff",
+          when: "Day 1",
+          copy: "What hurts, what is planned, what I may not touch. Read access to the repository is all I need.",
+        },
+        {
+          title: "Deep dive",
+          when: "Week 1–2",
+          copy: "I read the code and the project graph, then talk to the people who work in it every day.",
+        },
+        {
+          title: "Report",
+          when: "Week 2–3",
+          copy: "Every finding ranked by what it costs you, with the fix and the effort next to it.",
+        },
+        {
+          title: "Roadmap with your team",
+          when: "Week 3",
+          copy: "I turn the findings into a plan that fits your capacity. Most teams run it themselves.",
+        },
+        {
+          title: "Hands-on execution",
+          when: "After the roadmap",
+          optional: true,
+          copy: "Want it done? I implement the fixes inside your codebase, together with your developers.",
+        },
+      ],
+    },
+    proof: {
+      title: "Why teams trust me with their code",
+      lede: "The words of people who had me inside their codebase.",
+    },
+    founderTitle: "Recognized and proven Angular and Nx expert",
+    faqTitle: "Questions I hear first",
+    tiers: {
+      title: "Three ways to start",
+      intro: "Fixed prices. The number does not change during the assessment.",
+      serviceName: "architecture assessment",
+      fixed: `fixed, ${VAT_NOTE}`,
+      onQuote: "On quote",
+      note: `Minimum and Standard are fixed, ${VAT_NOTE}, for workspaces up to about fifty projects. Larger workspaces get a fixed quote after a thirty-minute call. Advanced adds execution, quoted after the roadmap.`,
+      otherLabel: "Tell me about your codebase",
+      minimum: {
+        name: "Minimum",
+        tagline: "A structural scan: where you stand and what to fix first.",
+        duration: "One week",
+        includes: [
+          "Project graph, dependency and boundary analysis",
+          "Bundle size and build time analysis",
+          "The ten costliest findings, ranked, each with its fix",
+          "A 60-minute walkthrough with your lead developers",
+        ],
+      },
+      standard: {
+        name: "Standard",
+        badge: "Most teams choose this",
+        tagline: "The full picture, and a plan your team can run itself.",
+        duration: "Two to three weeks",
+        includes: [
+          "Everything in Minimum",
+          "Interviews with developers, leads and product",
+          "Testing strategy and Nx setup reviewed",
+          "Full report: every finding ranked, with fix and effort",
+          "Roadmap session, then thirty days of follow-up",
+        ],
+      },
+      advanced: {
+        name: "Advanced",
+        tagline: "The top findings fixed by me, not just found.",
+        duration: "Three weeks, then execution in sprints",
+        includes: [
+          "Everything in Standard",
+          "I implement the top findings with your developers",
+          "Module boundaries enforced in lint and build",
+          "Review of the first pull requests after the roadmap",
+          "Monthly check-in for one quarter",
+        ],
+      },
+    },
+  },
+  nl: {
+    title: "Angular & Nx Architecture Assessment | Heckers Software",
+    description:
+      "Een assessment met vaste scope van je Angular- of Nx-codebase door een senior engineer: elke bevinding gerangschikt op kosten, met de oplossing, en een roadmap die je team zelf kan uitvoeren.",
+    breadcrumb: "Architecture assessment",
+    schema: {
+      name: "Architecture assessment voor Angular en Nx",
+      serviceType: "Assessment van softwarearchitectuur",
+      catalog: "Varianten van het assessment",
+      offer: (tier: string) => `Assessment ${tier}`,
+    },
+    hero: {
+      eyebrow: "Architecture assessment · Angular & Nx",
+      note: "Vaste prijs. Twee tot drie weken.",
+      title: "Weet wat je codebase <em>je kost.</em>",
+    },
+    evidence: {
+      title: "Wat de cijfers zeggen",
+      intro: "Geen enkel cijfer komt van mij.",
+      stats: [
+        {
+          value: "42%",
+          label: "van de tijd van developers gaat naar onderhoud en slechte code.",
+          source: "Stripe, The Developer Coefficient",
+        },
+        {
+          value: "10–20%",
+          label:
+            "van het budget voor nieuwe producten gaat naar technische schuld.",
+          source: "McKinsey, Tech debt: reclaiming tech equity",
+        },
+        {
+          value: "20–40%",
+          label:
+            "van de waarde van een technologielandschap is technische schuld.",
+          source: "McKinsey, Tech debt: reclaiming tech equity",
+        },
+      ],
+      meaning:
+        "Het geld wordt hoe dan ook uitgegeven. De vraag is of je weet waaraan.",
+    },
+    check: {
+      title: "Veertien signalen dat je Angular- of Nx-architectuur je geld kost",
+      intro:
+        "Vink uit wat je eerlijk kunt uitsluiten. Wat overblijft is je score.",
+      items: [
+        "Een wijziging van één regel bouwt en test de hele workspace opnieuw, in plaats van alleen wat geraakt is.",
+        "Niemand kan met zekerheid zeggen van welke libraries een app afhangt zonder de code te openen.",
+        "Barrel files (index.ts) exporteren voor het gemak hele mappen opnieuw.",
+        "Er is een shared- of utils-library waar bijna alles uit importeert.",
+        "Bugs worden op de ene plek opgelost en duiken op een andere weer op.",
+        "De Angular-upgrade staat gepland voor na deze release, voor de derde release op rij.",
+        "Hetzelfde stukje state staat tegelijk in een service, een store en een component-input.",
+        "De tests zijn groen, en toch komen productie-incidenten uit code die tests had.",
+        "Nieuwe developers hebben meer dan een maand nodig voor hun eerste merge met vertrouwen.",
+        "Schattingen voor kleine wijzigingen zitten er steeds een factor twee of meer naast.",
+        "Sommige bestanden worden maar door één persoon aangeraakt, omdat niemand anders het durft.",
+        "Lazy loading bestaat op papier, maar de initiële bundle blijft groeien.",
+        "Er zijn lint-regels, maar niets in de build dwingt af welke library welke mag importeren.",
+        'Over dezelfde module wordt al meer dan een jaar gezegd: "dat moeten we refactoren".',
+      ],
+      verdicts: [
+        {
+          min: 0,
+          title: "Gezond, voor nu.",
+          copy: "Houd de discipline vast. Een assessment is nooit goedkoper dan nu.",
+        },
+        {
+          min: 3,
+          title: "Beginnend verval.",
+          copy: "De kosten zijn nog onzichtbaar in je planning. Dit is het moment waarop oplossen het goedkoopst is.",
+        },
+        {
+          min: 6,
+          title: "Het stapelt zich op.",
+          copy: "Je team betaalt elke sprint de onderhoudsbelasting, en de oplossing wordt elk kwartaal groter.",
+        },
+        {
+          min: 10,
+          title: "Kritiek.",
+          copy: "Werken aan features is vooral archeologie. Een rewrite heb je waarschijnlijk niet nodig. Een diagnose wel.",
+        },
+      ],
+      cta: "Bespreek je score",
+    },
+    approach: {
+      title: "Ik lees de code. Jij krijgt de roadmap.",
+      lede: "Een senior engineer, van buitenaf, in twee tot drie weken.",
+      verbs: [
+        { verb: "Lezen", rest: "elk project, elke dependency en elke grens" },
+        { verb: "Rangschikken", rest: "elke bevinding op wat ze je kost" },
+        { verb: "Roadmap", rest: "de oplossingen voor je eigen team" },
+      ],
+      graph: {
+        before: "Gevonden",
+        after: "Na de roadmap",
+        caption:
+          "Je projectgraaf, voor en na. Ga met de muis over een project om te zien waar het van afhangt.",
+      },
+    },
+    report: {
+      title: "Elke bevinding komt met haar kosten en haar oplossing",
+      intro: "Eén pagina per bevinding. Gesorteerd op wat ze je kost.",
+      points: [
+        "Gerangschikt op kosten per maand, niet op hoe lelijk de code eruitziet",
+        "De concrete oplossing, met je eigen library- en bestandsnamen erin",
+        "Een schatting van de inspanning die je team in een sprint kan zetten",
+      ],
+      finding: {
+        rank: "Bevinding 1 van 23",
+        title: "Eén gedeelde library wordt door 71% van de workspace geïmporteerd",
+        impact:
+          "Elke wijziging in libs/shared bouwt 38 van de 52 projecten opnieuw. Ongeveer veertig minuten CI per pull request.",
+        evidence: [
+          "Geïmporteerd door 37 van de 52 projecten",
+          "Gemiddelde CI-run: 41 minuten",
+          "11 van de laatste 30 incidenten zijn hierop terug te voeren",
+        ],
+        fix: "Splits de library op in domein-libraries en een dunne ui-kit. Dwing de splitsing af met tags en de boundary-lintregel.",
+        effort: "Drie tot vier developerdagen, verdeeld over twee sprints",
+      },
+      note: "Geanonimiseerd voorbeeld uit een Standaard-assessment. Namen en cijfers zijn aangepast.",
+    },
+    process: {
+      title: "Hoe het assessment verloopt",
+      intro: "Vaste scope. Vaste prijs. Een paar uur van de tijd van je team.",
+      deliverablesTitle: "Wat je ontvangt",
+      deliverables: [
+        "Een rapport met elke bevinding gerangschikt op kosten, met oplossing en inspanning",
+        "Een kaart van dependencies en grenzen, met de overtredingen gemarkeerd",
+        "Een upgradepad voor je Angular- en Nx-versies",
+        "Een roadmap op maat van je team, en dertig dagen nazorg",
+      ],
+      steps: [
+        {
+          title: "Kickoff",
+          when: "Dag 1",
+          copy: "Wat pijn doet, wat gepland staat, waar ik niet aan mag komen. Leestoegang tot de repository is alles wat ik nodig heb.",
+        },
+        {
+          title: "Deep dive",
+          when: "Week 1–2",
+          copy: "Ik lees de code en de projectgraaf, en praat daarna met de mensen die er elke dag in werken.",
+        },
+        {
+          title: "Rapport",
+          when: "Week 2–3",
+          copy: "Elke bevinding gerangschikt op wat ze je kost, met de oplossing en de inspanning ernaast.",
+        },
+        {
+          title: "Roadmap met je team",
+          when: "Week 3",
+          copy: "Ik maak van de bevindingen een plan dat past bij jullie capaciteit. De meeste teams voeren het zelf uit.",
+        },
+        {
+          title: "Hands-on uitvoering",
+          when: "Na de roadmap",
+          optional: true,
+          copy: "Wil je dat het gedaan wordt? Ik voer de oplossingen door in je codebase, samen met je developers.",
+        },
+      ],
+    },
+    proof: {
+      title: "Waarom teams mij hun code toevertrouwen",
+      lede: "De woorden van mensen bij wie ik in de codebase heb gewerkt.",
+    },
+    founderTitle: "Erkend en bewezen expert in Angular en Nx",
+    faqTitle: "Vragen die ik als eerste hoor",
+    tiers: {
+      title: "Drie manieren om te beginnen",
+      intro: "Vaste prijzen. Het bedrag verandert niet tijdens het assessment.",
+      serviceName: "architecture assessment",
+      fixed: `vast, ${vatNote("nl")}`,
+      onQuote: "Op offerte",
+      note: `Minimum en Standaard hebben een vaste prijs, ${vatNote("nl")}, voor workspaces tot ongeveer vijftig projecten. Voor grotere workspaces krijg je een vaste offerte na een gesprek van dertig minuten. Uitgebreid voegt de uitvoering toe, geoffreerd na de roadmap.`,
+      otherLabel: "Vertel me over je codebase",
+      minimum: {
+        name: "Minimum",
+        tagline: "Een structurele scan: waar je staat en wat je eerst moet oplossen.",
+        duration: "Eén week",
+        includes: [
+          "Analyse van projectgraaf, dependencies en grenzen",
+          "Analyse van bundlegrootte en buildtijd",
+          "De tien duurste bevindingen, gerangschikt, elk met de oplossing",
+          "Een walkthrough van 60 minuten met je lead developers",
+        ],
+      },
+      standard: {
+        name: "Standaard",
+        badge: "De keuze van de meeste teams",
+        tagline: "Het volledige beeld, en een plan dat je team zelf kan uitvoeren.",
+        duration: "Twee tot drie weken",
+        includes: [
+          "Alles uit Minimum",
+          "Interviews met developers, leads en product",
+          "Teststrategie en Nx-setup beoordeeld",
+          "Volledig rapport: elke bevinding gerangschikt, met oplossing en inspanning",
+          "Roadmapsessie, daarna dertig dagen nazorg",
+        ],
+      },
+      advanced: {
+        name: "Uitgebreid",
+        tagline: "De belangrijkste bevindingen door mij opgelost, niet alleen gevonden.",
+        duration: "Drie weken, daarna uitvoering in sprints",
+        includes: [
+          "Alles uit Standaard",
+          "Ik voer de belangrijkste oplossingen door met je developers",
+          "Modulegrenzen afgedwongen in lint en build",
+          "Review van de eerste pull requests na de roadmap",
+          "Maandelijkse check-in gedurende één kwartaal",
+        ],
+      },
+    },
+  },
+});
+
+const { title, description } = copy;
 
 const tiers = [
   {
-    name: "Minimum",
-    tagline: "A structural scan: where you stand and what to fix first.",
-    duration: "One week",
-    price: { amount: euro(price.minimum), detail: `fixed, ${VAT_NOTE}` },
-    includes: [
-      "Project graph, dependency and boundary analysis",
-      "Bundle size and build time analysis",
-      "The ten costliest findings, ranked, each with its fix",
-      "A 60-minute walkthrough with your lead developers",
-    ],
+    ...copy.tiers.minimum,
+    price: { amount: euro(price.minimum, locale), detail: copy.tiers.fixed },
   },
   {
-    name: "Standard",
-    badge: "Most teams choose this",
+    ...copy.tiers.standard,
     recommended: true,
-    tagline: "The full picture, and a plan your team can run itself.",
-    duration: "Two to three weeks",
-    price: { amount: euro(price.standard), detail: `fixed, ${VAT_NOTE}` },
-    includes: [
-      "Everything in Minimum",
-      "Interviews with developers, leads and product",
-      "Testing strategy and Nx setup reviewed",
-      "Full report: every finding ranked, with fix and effort",
-      "Roadmap session, then thirty days of follow-up",
-    ],
+    price: { amount: euro(price.standard, locale), detail: copy.tiers.fixed },
   },
   {
-    name: "Advanced",
-    tagline: "The top findings fixed by me, not just found.",
-    duration: "Three weeks, then execution in sprints",
+    ...copy.tiers.advanced,
     price: {
-      amount: "On quote",
+      amount: copy.tiers.onQuote,
     },
-    includes: [
-      "Everything in Standard",
-      "I implement the top findings with your developers",
-      "Module boundaries enforced in lint and build",
-      "Review of the first pull requests after the roadmap",
-      "Monthly check-in for one quarter",
-    ],
   },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "Architecture assessment for Angular and Nx",
-  serviceType: "Software architecture assessment",
+  name: copy.schema.name,
+  serviceType: copy.schema.serviceType,
   description,
+  inLanguage: locale,
   url: new URL(service.href, Astro.site).toString(),
   provider: {
     "@type": "Organization",
@@ -112,10 +517,10 @@ const jsonLd = {
   areaServed: "Europe",
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: "Assessment tiers",
+    name: copy.schema.catalog,
     itemListElement: tiers.map((tier) => ({
       "@type": "Offer",
-      name: `${tier.name} assessment`,
+      name: copy.schema.offer(tier.name),
       description: tier.tagline,
     })),
   },
@@ -126,206 +531,100 @@ const jsonLd = {
   title={title}
   description={description}
   jsonLd={jsonLd}
-  breadcrumbs={[{ name: "Architecture assessment", path: service.href }]}
+  breadcrumbs={[{ name: copy.breadcrumb, path: service.href }]}
   compactFooter
 >
   {/* 1. The promise */}
   <HeroShell
-    eyebrow="Architecture assessment · Angular & Nx"
+    eyebrow={copy.hero.eyebrow}
     ctaLabel={service.cta}
     subject={service.subject}
-    note="Fixed price. Two to three weeks."
+    note={copy.hero.note}
   >
     <ArchScan />
-    <Fragment slot="title">
-      Know what your codebase <em>costs you.</em>
-    </Fragment>
+    <Fragment slot="title" set:html={copy.hero.title} />
   </HeroShell>
 
   {/* 2. The challenge */}
   <EvidenceBand
-    title="What the numbers say"
-    intro="None of them are mine."
-    stats={[
-      {
-        value: "42%",
-        label: "of developer time goes to maintenance and bad code.",
-        source: "Stripe, The Developer Coefficient",
-      },
-      {
-        value: "10–20%",
-        label: "of the budget for new products is diverted to technical debt.",
-        source: "McKinsey, Tech debt: reclaiming tech equity",
-      },
-      {
-        value: "20–40%",
-        label: "of the value of a technology estate is technical debt.",
-        source: "McKinsey, Tech debt: reclaiming tech equity",
-      },
-    ]}
-    meaning="The money is spent either way. The question is whether you know where."
+    title={copy.evidence.title}
+    intro={copy.evidence.intro}
+    stats={copy.evidence.stats}
+    meaning={copy.evidence.meaning}
   >
     <ProofQuote slot="proof" snippet="peterApproach" />
   </EvidenceBand>
 
   <SymptomCheck
-    title="Fourteen signs your Angular or Nx architecture is costing you"
-    intro="Untick what you can honestly rule out. What is left is your score."
-    items={[
-      "A one-line change rebuilds and retests the whole workspace instead of only what it touched.",
-      "Nobody can say with confidence which libraries an app depends on without opening the code.",
-      "Barrel files (index.ts) re-export whole folders for convenience.",
-      "There is a shared or utils library that almost everything imports from.",
-      "Bugs get fixed in one place and reappear in another.",
-      "The Angular upgrade has been planned for after this release, for the third release in a row.",
-      "The same piece of state lives in a service, a store and a component input at once.",
-      "Tests are green, yet production incidents come from code that had tests.",
-      "New developers need more than a month before their first confident merge.",
-      "Estimates for small changes are consistently wrong by a factor of two or more.",
-      "Certain files are only touched by one person, because nobody else dares.",
-      "Lazy loading exists on paper, but the initial bundle keeps growing.",
-      "Lint rules exist, but nothing in the build enforces which library may import which.",
-      'The words "we should refactor" have been said about the same module for over a year.',
-    ]}
-    verdicts={[
-      {
-        min: 0,
-        title: "Healthy, for now.",
-        copy: "Keep the discipline. An assessment now is the cheapest one you will ever buy.",
-      },
-      {
-        min: 3,
-        title: "Early decay.",
-        copy: "The cost is still invisible in your planning. This is when it is cheapest to fix.",
-      },
-      {
-        min: 6,
-        title: "Compounding.",
-        copy: "Your team pays the maintenance tax every sprint, and the fix grows every quarter.",
-      },
-      {
-        min: 10,
-        title: "Critical.",
-        copy: "Feature work is mostly archaeology. You probably do not need a rewrite. You do need a diagnosis.",
-      },
-    ]}
-    ctaLabel="Talk about your score"
+    title={copy.check.title}
+    intro={copy.check.intro}
+    items={copy.check.items}
+    verdicts={copy.check.verdicts}
+    ctaLabel={copy.check.cta}
     subject={service.subject}
     preChecked
   />
 
   {/* 3. What we do */}
   <Approach
-    title="I read the code. You get the roadmap."
-    lede="A senior engineer, from the outside, in two to three weeks."
-    verbs={[
-      { verb: "Read", rest: "every project, dependency and boundary" },
-      { verb: "Rank", rest: "each finding by what it costs you" },
-      { verb: "Roadmap", rest: "the fixes for your own team" },
-    ]}
+    title={copy.approach.title}
+    lede={copy.approach.lede}
+    verbs={copy.approach.verbs}
   >
     <NxGraph
-      before="Found"
-      after="After the roadmap"
-      caption="Your project graph, before and after. Hover a project to see what it depends on."
+      before={copy.approach.graph.before}
+      after={copy.approach.graph.after}
+      caption={copy.approach.graph.caption}
     />
   </Approach>
 
   {/* 4. What you gain */}
   <ReportSample
-    title="Every finding comes with its cost and its fix"
-    intro="One page per finding. Sorted by what it costs you."
-    points={[
-      "Ranked by cost per month, not by how ugly the code looks",
-      "The concrete fix, with your library and file names in it",
-      "An effort estimate your team can put in a sprint",
-    ]}
-    finding={{
-      rank: "Finding 1 of 23",
-      title: "One shared library is imported by 71% of the workspace",
-      impact:
-        "Every change to libs/shared rebuilds 38 of 52 projects. About forty minutes of CI per pull request.",
-      evidence: [
-        "Imported by 37 of 52 projects",
-        "Average CI run: 41 minutes",
-        "11 of the last 30 incidents trace back to it",
-      ],
-      fix: "Split it into domain libraries and a thin ui-kit. Enforce the split with tags and the boundary lint rule.",
-      effort: "Three to four developer-days, over two sprints",
-    }}
-    note="Anonymised example from a Standard assessment. Names and numbers changed."
+    title={copy.report.title}
+    intro={copy.report.intro}
+    points={copy.report.points}
+    finding={copy.report.finding}
+    note={copy.report.note}
   />
 
   {/* 5. How we do it */}
   <ProcessSteps
     surface="dark"
-    title="How the assessment runs"
-    intro="Fixed scope. Fixed price. A few hours of your team's time."
-    deliverablesTitle="What you receive"
-    deliverables={[
-      "A report with every finding ranked by cost, with fix and effort",
-      "A dependency and boundary map with the violations marked",
-      "An upgrade path for your Angular and Nx versions",
-      "A roadmap sized to your team, and thirty days of follow-up",
-    ]}
-    steps={[
-      {
-        title: "Kickoff",
-        when: "Day 1",
-        copy: "What hurts, what is planned, what I may not touch. Read access to the repository is all I need.",
-      },
-      {
-        title: "Deep dive",
-        when: "Week 1–2",
-        copy: "I read the code and the project graph, then talk to the people who work in it every day.",
-      },
-      {
-        title: "Report",
-        when: "Week 2–3",
-        copy: "Every finding ranked by what it costs you, with the fix and the effort next to it.",
-      },
-      {
-        title: "Roadmap with your team",
-        when: "Week 3",
-        copy: "I turn the findings into a plan that fits your capacity. Most teams run it themselves.",
-      },
-      {
-        title: "Hands-on execution",
-        when: "After the roadmap",
-        optional: true,
-        copy: "Want it done? I implement the fixes inside your codebase, together with your developers.",
-      },
-    ]}
+    title={copy.process.title}
+    intro={copy.process.intro}
+    deliverablesTitle={copy.process.deliverablesTitle}
+    deliverables={copy.process.deliverables}
+    steps={copy.process.steps}
     ctaLabel={service.cta}
     subject={service.subject}
   />
 
   {/* 6. Why us + proof */}
   <ProofRow
-    title="Why teams trust me with their code"
-    lede="The words of people who had me inside their codebase."
+    title={copy.proof.title}
+    lede={copy.proof.lede}
     snippets={["ferdiDepth", "peterLasting", "marcChallenges"]}
     service="architecture-assessment"
   />
 
   {/* 7. Who we are */}
-  <Founder stage="code" title="Recognized and proven Angular and Nx expert" />
+  <Founder stage="code" title={copy.founderTitle} />
 
   {/* 8. Take the leap */}
   <Faq
     tone="dark"
-    title="Questions I hear first"
-    items={FAQS["architecture-assessment"]}
+    title={copy.faqTitle}
+    items={faqs(locale)["architecture-assessment"]}
   />
 
   <Tiers
-    title="Three ways to start"
-    intro="Fixed prices. The number does not change during the assessment."
-    serviceName="architecture assessment"
+    title={copy.tiers.title}
+    intro={copy.tiers.intro}
+    serviceName={copy.tiers.serviceName}
     subject={service.subject}
     tiers={tiers}
-    note={`Minimum and Standard are fixed, ${VAT_NOTE}, for workspaces up to about fifty projects. Larger workspaces get a fixed quote after a thirty-minute call. Advanced adds execution, quoted after the roadmap.`}
-    otherLabel="Tell me about your codebase"
+    note={copy.tiers.note}
+    otherLabel={copy.tiers.otherLabel}
   />
 
   <ContactDialog />

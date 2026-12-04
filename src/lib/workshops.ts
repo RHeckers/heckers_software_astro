@@ -7,7 +7,13 @@
  * everywhere: the AI delivery workshop leads because it teaches the way
  * our forward-deployed team works; the rest follow from the AI feature
  * down to the foundation it needs.
+ *
+ * `WORKSHOPS` and `TAILORED_WORKSHOP` are the English versions;
+ * `workshops(locale)` and `tailoredWorkshop(locale)` give the catalogue
+ * in another language, with the same ids and order.
  */
+import { DEFAULT_LOCALE, type Locale, type Localized } from "../i18n";
+
 export type WorkshopId =
   | "ai"
   | "ai-frontend"
@@ -118,3 +124,112 @@ export const TAILORED_WORKSHOP = {
   outcome:
     "A workshop that exists only for your team, with the same deliverables as the others: written decisions, the lint rules that enforce them, and a list of the places in your code that break them today.",
 } as const satisfies Omit<Workshop, "id"> & { id: "tailored" };
+
+export type TailoredWorkshop = Omit<Workshop, "id"> & { id: "tailored" };
+
+/** The wording of a workshop; ids and order are shared by every language. */
+type WorkshopCopy = Omit<Workshop, "id">;
+
+const TRANSLATIONS: Partial<
+  Localized<Record<WorkshopId | "tailored", WorkshopCopy>>
+> = {
+  nl: {
+    ai: {
+      title: "AI-native development: van autocomplete naar automatisering",
+      tag: "AI • Delivery",
+      description:
+        "Agents die een ticket oppakken, de code en de tests schrijven en een pull request openen die een mens reviewt. Ik laat zien hoe je de agents inricht, hoe je de kwaliteit hoog houdt en hoe je de keten van ticket tot pull request automatiseert.",
+      bullets: [
+        "Waar je team nu staat en wat een realistische volgende stap is: van suggesties in de editor naar agents die hele taken afmaken terwijl een mens het resultaat controleert",
+        "Coding agents zoals Claude Code of Copilot zo inrichten dat ze je codebase kennen: de projectstructuur, je conventies en hoe je bouwt en test",
+        "Instructies en herbruikbare skills die in de repository staan, zodat het hele team dezelfde resultaten krijgt en niet alleen de early adopters",
+        "Het routinewerk overdragen aan agents: tests, migraties, refactors, dependency-upgrades en documentatie, op de achtergrond terwijl mensen het denkwerk doen",
+        "De keten automatiseren: een agent pakt een ticket, maakt de wijziging, draait de tests en opent een pull request die klaar is voor review",
+        "De kwaliteit hoog houden: een reviewchecklist voor code die door AI is geschreven, welke beslissingen de agent mag nemen en welke bij een mens blijven",
+      ],
+      outcome:
+        "Agent-instructies en skills in je repository, een reviewchecklist voor pull requests die door AI zijn geschreven, één routineklus (tests, upgrades of documentatie) die geautomatiseerd draait, en een plan voor welke delen van je delivery je daarna automatiseert.",
+    },
+    "ai-frontend": {
+      title: "AI-gedreven front-end systemen bouwen",
+      tag: "AI • Angular",
+      description:
+        "Je bouwt drie dingen: een dashboard dat vragen over je data beantwoordt, een chat die antwoordt met echte componenten in plaats van tekst, en één bericht dat een taak van meerdere stappen uitvoert.",
+      bullets: [
+        "AI-gedreven dashboards: een gebruiker stelt een vraag in gewone taal en krijgt de juiste grafiek, tabel of filter, opgebouwd uit je eigen data",
+        "Chats die antwoorden met componenten: het model kiest een tabel, een grafiek, een formulier of een goedkeurknop uit je eigen componentenbibliotheek en de applicatie rendert die",
+        "Eén bericht, veel stappen: een verzoek zoals alle openstaande facturen van een klant naar volgende maand verplaatsen wordt een keten van API-calls, waarbij elke stap wordt getoond en bevestigd voordat er iets verandert",
+        "De techniek in Angular: streaming antwoorden, langlopende taken, tussenresultaten, annuleren en opnieuw proberen, met signals in plaats van een kluwen subscriptions",
+        "Waar het model draait: in de browser, op je backend of in een aparte service, en wat elke keuze betekent voor security, kosten en snelheid",
+        "Veilig en testbaar houden: wat het model wel en niet mag doen, hoe je features test die niet twee keer hetzelfde antwoord geven, en wat je de gebruiker laat zien als het misgaat",
+      ],
+      outcome:
+        "Een van de drie features werkend in je eigen applicatie, de set componenten die het model mag gebruiken, en de regels en tests voor de volgende features op papier.",
+    },
+    "nx-monorepo": {
+      title: "Nx-monorepo's die voor je werken",
+      tag: "Platform • Nx",
+      description:
+        "Een deep dive in de architectuur van een monorepo die gezond blijft, meer code deelt, sneller oplevert en minder bugs in productie laat komen.",
+      bullets: [
+        "Workspace-architectuur: hoe je apps en libraries opsplitst per domein en type, en een mappenstructuur die een nieuwe developer op dag één begrijpt",
+        "Module boundaries die de build afdwingt: tags en lintregels die verkeerde imports tegenhouden voordat ze gemerged worden",
+        "Bestaande projecten in fases naar de workspace brengen, zonder dat de releases stilvallen",
+        "Het meeste uit Nx Cloud halen: remote caching, distributed task execution en detectie van flaky tests, zodat CI alleen draait wat is gewijzigd",
+        "Voorkomen dat de monorepo achteruitgaat: de metrics om in de gaten te houden, de checks die op elke pull request draaien en de regels die voorkomen dat de structuur verwatert",
+        "Code delen die iets oplevert: gedeelde libraries met duidelijke eigenaren en publieke API's, zodat één fix overal aankomt en minder bugs productie halen",
+      ],
+      outcome:
+        "Een doelarchitectuur voor je workspace, module boundary-regels en tags die erop zijn toegepast, een CI-opzet die alleen bouwt en test wat is gewijzigd, en een gefaseerd plan voor de projecten die nog niet in de workspace zitten.",
+    },
+    "enterprise-angular": {
+      title: "Enterprise Angular-architectuur",
+      tag: "Architectuur • Angular",
+      description:
+        "Voor teams van wie de Angular-app sneller is gegroeid dan de structuur, en die er AI-features bovenop gaan bouwen. Ik zoek waar het pijn doet, ook op de plekken die je niet meer opvallen, en laat de weg eruit zien.",
+      bullets: [
+        "Elke wijziging maakt iets anders stuk: dependency-regels invoeren in een gegroeide codebase",
+        "State die overal verspreid staat, en de bugs die niemand kan reproduceren",
+        "De app voelt traag maar niets lijkt mis: de echte oorzaak vinden",
+        "Signals, standalone en zoneless stap voor stap invoeren, zonder big-bang rewrite",
+        "Gedeelde componenten die gebruikt worden in plaats van gekopieerd: wat in de library hoort en wat niet",
+        "Tests die slagen terwijl productie stukgaat: wat je op welk niveau test",
+        "Je eigen codebase, samen gereviewd: de problemen die je niet meer ziet",
+      ],
+      outcome:
+        "Een uitgeschreven set architectuurregels voor je app, de lintconfiguratie die ze afdwingt, en een geprioriteerde lijst van de plekken in je code die ze vandaag overtreden.",
+    },
+    tailored: {
+      title: "Een workshop op maat voor je team",
+      tag: "Op maat • Jouw onderwerp",
+      description:
+        "Voor teams van wie het probleem niet in een catalogus past. Ik begin met een gesprek over wat jullie echt vertraagt, lees je codebase en bouw de workshop daaromheen: één onderwerp uit de lijst, een mix van meerdere, of iets waar nog niemand een cursus voor heeft geschreven.",
+      bullets: [
+        "Een intakegesprek om het echte probleem te vinden, niet het probleem uit het ticket",
+        "Onderwerpen gecombineerd uit de catalogus of vanaf nul opgebouwd: AI-features, state, performance, testen, migraties, tooling, UI-libraries, wat je code nodig heeft",
+        "Elk voorbeeld en elke oefening komt uit je eigen repository",
+        "De vorm kies je samen met mij: één dag, twee dagen of een reeks halve dagen tussen sprints",
+        "Beslissingen vastgelegd en afgedwongen in de build, net als bij elke andere workshop",
+      ],
+      outcome:
+        "Een workshop die alleen voor jouw team bestaat, met dezelfde opleveringen als de andere: vastgelegde beslissingen, de lintregels die ze afdwingen en een lijst van de plekken in je code die ze vandaag overtreden.",
+    },
+  },
+};
+
+/** The four fixed workshops in the given language. */
+export function workshops(locale: Locale = DEFAULT_LOCALE): readonly Workshop[] {
+  const copy = TRANSLATIONS[locale];
+  if (!copy) return WORKSHOPS;
+  return WORKSHOPS.map((workshop) => ({ ...workshop, ...copy[workshop.id] }));
+}
+
+/** The tailored workshop in the given language. */
+export function tailoredWorkshop(
+  locale: Locale = DEFAULT_LOCALE,
+): TailoredWorkshop {
+  const copy = TRANSLATIONS[locale]?.tailored;
+  return copy
+    ? { ...copy, id: "tailored" }
+    : { ...TAILORED_WORKSHOP, bullets: [...TAILORED_WORKSHOP.bullets] };
+}

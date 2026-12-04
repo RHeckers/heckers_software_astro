@@ -16,44 +16,93 @@ import onStage from "../../assets/workshop/talk_2.png";
 import mainStage from "../../assets/workshop/ng-poland-2024.6.jpg";
 import workshop from "../../assets/workshop/angular-zurich.png";
 import { AUTHOR, COMPANY, PROFILES } from "../../consts";
+import { useLocale } from "../../i18n";
 
+const { t, href } = useLocale(Astro);
 const talks = PROFILES.talks.map((talk) => talk.event.replace(/ \d{4}$/, ""));
+const book = PROFILES.book;
 
-const events = [
-  {
-    src: mainStage,
-    alt: `${AUTHOR.name} walking a full auditorium through code on the main stage at ngPoland`,
-    caption: "Main stage, ngPoland",
-    position: "center 70%",
+const copy = t({
+  en: {
+    portraitAlt: `${AUTHOR.name}, founder of ${COMPANY.name}`,
+    title: "You work with the founder, not an account manager",
+    lede: `I am ${AUTHOR.name}. I run the discovery, write the code and ship it myself.`,
+    story: `The story behind ${COMPANY.name}`,
+    eventsLabel: "At events",
+    events: [
+      {
+        alt: `${AUTHOR.name} walking a full auditorium through code on the main stage at ngPoland`,
+        caption: "Main stage, ngPoland",
+      },
+      {
+        alt: `${AUTHOR.name} teaching a room of developers at their laptops`,
+        caption: "Workshop, Angular Zurich",
+      },
+      {
+        alt: `${AUTHOR.name} presenting on stage in front of the ${COMPANY.name} logo`,
+        caption: "On stage for Heckers Software",
+      },
+    ],
+    facts: [
+      {
+        title: "Wrote the book",
+        copy: `${book.title} (${book.publisher}, ${book.year}), on Angular at any size with Nx.`,
+      },
+      {
+        title: "On stage",
+        copy: `${talks.slice(0, -1).join(", ")} and ${talks.at(-1)}.`,
+      },
+      {
+        title: "Enterprise code",
+        copy: "Energy, healthcare, industry and government, in codebases with hundreds of projects.",
+      },
+    ],
   },
-  {
-    src: workshop,
-    alt: `${AUTHOR.name} teaching a room of developers at their laptops`,
-    caption: "Workshop, Angular Zurich",
-    position: "center 45%",
+  nl: {
+    portraitAlt: `${AUTHOR.name}, oprichter van ${COMPANY.name}`,
+    title: "Je werkt met de oprichter, niet met een accountmanager",
+    lede: `Ik ben ${AUTHOR.name}. Ik doe de discovery, schrijf de code en breng het zelf live.`,
+    story: `Het verhaal achter ${COMPANY.name}`,
+    eventsLabel: "Op events",
+    events: [
+      {
+        alt: `${AUTHOR.name} neemt een volle zaal mee door code op het hoofdpodium van ngPoland`,
+        caption: "Hoofdpodium, ngPoland",
+      },
+      {
+        alt: `${AUTHOR.name} geeft les aan een zaal developers achter hun laptop`,
+        caption: "Workshop, Angular Zurich",
+      },
+      {
+        alt: `${AUTHOR.name} presenteert op het podium voor het logo van ${COMPANY.name}`,
+        caption: "Op het podium voor Heckers Software",
+      },
+    ],
+    facts: [
+      {
+        title: "Schreef het boek",
+        copy: `${book.title} (${book.publisher}, ${book.year}), over Angular op elke schaal met Nx.`,
+      },
+      {
+        title: "Op het podium",
+        copy: `${talks.slice(0, -1).join(", ")} en ${talks.at(-1)}.`,
+      },
+      {
+        title: "Enterprise-code",
+        copy: "Energie, zorg, industrie en overheid, in codebases met honderden projecten.",
+      },
+    ],
   },
-  {
-    src: onStage,
-    alt: `${AUTHOR.name} presenting on stage in front of the ${COMPANY.name} logo`,
-    caption: "On stage for Heckers Software",
-    position: "center 20%",
-  },
-];
+});
 
-const facts = [
-  {
-    title: "Wrote the book",
-    copy: `${PROFILES.book.title} (${PROFILES.book.publisher}, ${PROFILES.book.year}), on Angular at any size with Nx.`,
-  },
-  {
-    title: "On stage",
-    copy: `${talks.slice(0, -1).join(", ")} and ${talks.at(-1)}.`,
-  },
-  {
-    title: "Enterprise code",
-    copy: "Energy, healthcare, industry and government, in codebases with hundreds of projects.",
-  },
+/* The photographs, in the order of `copy.events`. */
+const photos = [
+  { src: mainStage, position: "center 70%" },
+  { src: workshop, position: "center 45%" },
+  { src: onStage, position: "center 20%" },
 ];
+const events = photos.map((photo, index) => ({ ...photo, ...copy.events[index] }));
+const facts = copy.facts;
 ---
 
 <section class="who" aria-labelledby="who-heading">
@@ -61,7 +110,7 @@ const facts = [
     <div class="who__photo">
       <Image
         src={portrait}
-        alt={`${AUTHOR.name}, founder of ${COMPANY.name}`}
+        alt={copy.portraitAlt}
         widths={[420, 640, 840]}
         sizes="(min-width: 900px) 420px, 80vw"
         loading="lazy"
@@ -70,11 +119,10 @@ const facts = [
 
     <div class="who__copy">
       <h2 class="who__title" id="who-heading">
-        You work with the founder, not an account manager
+        {copy.title}
       </h2>
       <p class="who__lede">
-        I am {AUTHOR.name}. I run the discovery, write the code and ship it
-        myself.
+        {copy.lede}
       </p>
 
       <ul class="facts">
@@ -88,9 +136,9 @@ const facts = [
         }
       </ul>
 
-      <a class="who__link" href="/about/">The story behind {COMPANY.name}</a>
+      <a class="who__link" href={href("/about/")}>{copy.story}</a>
 
-      <ul class="events" aria-label="At events">
+      <ul class="events" aria-label={copy.eventsLabel}>
       {
         events.map((item) => (
           <li>

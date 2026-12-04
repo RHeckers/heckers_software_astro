@@ -6,10 +6,17 @@
  * Contact component, so subject preselection and sending work unchanged.
  */
 import Contact from "./Contact.astro";
+import { useLocale } from "../i18n";
+
+const { t } = useLocale(Astro);
+const copy = t({
+  en: { label: "Contact form", close: "Close" },
+  nl: { label: "Contactformulier", close: "Sluiten" },
+});
 ---
 
-<dialog class="contact-dialog" id="contactDialog" aria-label="Contact form">
-  <button type="button" class="contact-dialog__close" data-close aria-label="Close">
+<dialog class="contact-dialog" id="contactDialog" aria-label={copy.label}>
+  <button type="button" class="contact-dialog__close" data-close aria-label={copy.close}>
     <span aria-hidden="true">×</span>
   </button>
   <Contact />

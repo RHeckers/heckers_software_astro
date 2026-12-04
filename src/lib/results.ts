@@ -5,6 +5,8 @@
  * study. Add or change an entry only when the client work behind it is
  * confirmed.
  */
+import { DEFAULT_LOCALE, type Locale, type Localized } from "../i18n";
+
 export interface Result {
   id: "vattenfall" | "wit-gele-kruis" | "marel" | "dh-automation";
   /** The figure or outcome, as shown. */
@@ -47,8 +49,44 @@ export const RESULTS: readonly Result[] = [
   },
 ] as const;
 
-export function getResult(id: Result["id"]): Result {
-  const result = RESULTS.find((item) => item.id === id);
+/** The wording that differs per language; `RESULTS` is the English one. */
+const TRANSLATIONS: Partial<
+  Localized<Record<Result["id"], Pick<Result, "value" | "label">>>
+> = {
+  nl: {
+    vattenfall: {
+      value: "3.4 → 4.2",
+      label: "app store-beoordeling, uit 5, voor 2M+ klanten",
+    },
+    "wit-gele-kruis": {
+      value: "20%",
+      label: "productiviteitswinst voor 40+ front-end developers",
+    },
+    marel: {
+      value: "1 monorepo",
+      label: "voor elke front-end app, met snellere builds, tests en lint",
+    },
+    "dh-automation": {
+      value: "Productieklaar",
+      label: "in 3 maanden met 1 developer",
+    },
+  },
+};
+
+/** The results in the given language. */
+export function results(locale: Locale = DEFAULT_LOCALE): readonly Result[] {
+  if (locale === DEFAULT_LOCALE) return RESULTS;
+  return RESULTS.map((result) => ({
+    ...result,
+    ...TRANSLATIONS[locale]?.[result.id],
+  }));
+}
+
+export function getResult(
+  id: Result["id"],
+  locale: Locale = DEFAULT_LOCALE,
+): Result {
+  const result = results(locale).find((item) => item.id === id);
   if (!result) throw new Error(`Unknown result: ${id}`);
   return result;
 }

@@ -1,5 +1,6 @@
 import { categoryHref, type KnownBlogCategory } from "./categories";
 import { getSortedPosts, postHref, postsInCategory } from "./blog";
+import { DEFAULT_LOCALE, type Locale } from "../i18n";
 
 export interface HomeLinkTarget {
   category: KnownBlogCategory;
@@ -36,8 +37,23 @@ export const HOME_CATEGORY_LINKS = {
  * Resolve a section target to a concrete link, or null when the category has
  * no posts yet (in which case the section renders no link).
  */
+/** Topics whose name differs in Dutch; the others are the same word. */
+const TOPICS_NL: Record<string, string> = { architecture: "architectuur" };
+
+/** The articles themselves are in English, whatever the page's language. */
+function linkLabel(topic: string, many: boolean, locale: Locale): string {
+  if (locale === "nl") {
+    const subject = TOPICS_NL[topic] ?? topic;
+    return many
+      ? `Lees mijn artikelen over ${subject}`
+      : `Lees mijn artikel over ${subject}`;
+  }
+  return many ? `Read my ${topic} articles` : `Read my ${topic} article`;
+}
+
 export async function resolveHomeLink(
   target: HomeLinkTarget | undefined,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<HomeLink | null> {
   if (!target) return null;
   const posts = postsInCategory(await getSortedPosts(), target.category);
@@ -45,11 +61,11 @@ export async function resolveHomeLink(
   if (posts.length === 1) {
     return {
       href: postHref(posts[0]),
-      label: `Read my ${target.topic} article`,
+      label: linkLabel(target.topic, false, locale),
     };
   }
   return {
     href: categoryHref(target.category),
-    label: `Read my ${target.topic} articles`,
+    label: linkLabel(target.topic, true, locale),
   };
 }

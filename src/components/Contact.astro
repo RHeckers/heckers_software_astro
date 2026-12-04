@@ -2,6 +2,7 @@
 import { COMPANY } from "../consts";
 import ProofQuote from "./ProofQuote.astro";
 import BookingPicker from "./BookingPicker.astro";
+import { useLocale } from "../i18n";
 
 interface Props {
   /** Leave the numbered next steps out, for a page that has just told the
@@ -16,11 +17,87 @@ const { showSteps = true, tone = "light" } = Astro.props;
 
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
-const nextSteps = [
-  "You get a personal reply from me, not an autoresponder.",
-  "I set up a short call to understand your situation and goals.",
-  "You receive a clear proposal with the outcome, the timeline and the price.",
-];
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    title: "Tell me about your project",
+    lede: "A backlog your team cannot get to, a process that should have been automated years ago, an AI pilot that never reached production, or a codebase that needs rescuing. Describe where you are and I will tell you honestly whether I can help.",
+    nextSteps: [
+      "You get a personal reply from me, not an autoresponder.",
+      "I set up a short call to understand your situation and goals.",
+      "You receive a clear proposal with the outcome, the timeline and the price.",
+    ],
+    direct: "Prefer email? Write to",
+    name: "Name",
+    namePlaceholder: "Your name",
+    email: "Email",
+    emailPlaceholder: "your@email.com",
+    phone: "Phone",
+    optional: "Optional",
+    subject: "Subject",
+    subjects: {
+      General: "General",
+      "Code Review": "Code Review",
+      Workshop: "Workshop",
+      Development: "Development",
+      Feedback: "Feedback",
+      Other: "Other",
+    },
+    message: "Message",
+    messagePlaceholder: "What are you building, and where does it hurt?",
+    spam: "Spam protection needs a cookie to load.",
+    enable: "Accept cookies to enable",
+    send: "Send message",
+    sent: "Sent ✔",
+    /* Read by the form's script. */
+    script: {
+      required: "{label} is required.",
+      email: "Please enter a valid email address.",
+      verify: "Please complete the verification.",
+      failed: "Failed to send message. Please try again.",
+      error: "An error occurred. Please try again later.",
+    },
+  },
+  nl: {
+    title: "Vertel me over je project",
+    lede: "Een backlog waar je team niet aan toekomt, een proces dat jaren geleden al geautomatiseerd had moeten zijn, een AI-pilot die nooit in productie kwam, of een codebase die gered moet worden. Beschrijf waar je staat en ik zeg je eerlijk of ik kan helpen.",
+    nextSteps: [
+      "Je krijgt een persoonlijk antwoord van mij, geen automatisch bericht.",
+      "Ik plan een kort gesprek om je situatie en doelen te begrijpen.",
+      "Je ontvangt een helder voorstel met het resultaat, de planning en de prijs.",
+    ],
+    direct: "Liever mailen? Schrijf naar",
+    name: "Naam",
+    namePlaceholder: "Je naam",
+    email: "E-mail",
+    emailPlaceholder: "jij@bedrijf.nl",
+    phone: "Telefoon",
+    optional: "Optioneel",
+    subject: "Onderwerp",
+    subjects: {
+      General: "Algemeen",
+      "Code Review": "Code review",
+      Workshop: "Workshop",
+      Development: "Ontwikkeling",
+      Feedback: "Feedback",
+      Other: "Anders",
+    },
+    message: "Bericht",
+    messagePlaceholder: "Wat bouw je, en waar loopt het vast?",
+    spam: "De spambeveiliging heeft een cookie nodig om te laden.",
+    enable: "Accepteer cookies om verder te gaan",
+    send: "Verstuur bericht",
+    sent: "Verstuurd ✔",
+    script: {
+      required: "{label} is verplicht.",
+      email: "Vul een geldig e-mailadres in.",
+      verify: "Rond de verificatie af.",
+      failed: "Het bericht is niet verstuurd. Probeer het opnieuw.",
+      error: "Er ging iets mis. Probeer het later opnieuw.",
+    },
+  },
+});
+const nextSteps = copy.nextSteps;
 ---
 
 <section
@@ -31,14 +108,9 @@ const nextSteps = [
   <div class="contact__inner">
     <div class="contact__intro">
       <h2 class="contact__title" id="contact-heading">
-        Tell me about your project
+        {copy.title}
       </h2>
-      <p class="contact__lede">
-        A backlog your team cannot get to, a process that should have been
-        automated years ago, an AI pilot that never reached production, or a
-        codebase that needs rescuing. Describe where you are and I will tell
-        you honestly whether I can help.
-      </p>
+      <p class="contact__lede">{copy.lede}</p>
       {
         showSteps && (
           <ol class="next-steps">
@@ -54,7 +126,7 @@ const nextSteps = [
         )
       }
       <p class="contact__direct">
-        Prefer email? Write to
+        {copy.direct}
         <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
       </p>
       <ProofQuote snippet="nicoTeam" tone={tone} />
@@ -66,6 +138,7 @@ const nextSteps = [
   autocomplete="on"
   id="contactForm"
   aria-labelledby="contact-heading"
+  data-copy={JSON.stringify(copy.script)}
 >
   <!-- Honeypot field for bot protection -->
   <div style="display:none;">
@@ -80,26 +153,26 @@ const nextSteps = [
   </div>
   <div class="form-row">
     <div class="form-group">
-      <label for="name">Name*</label>
+      <label for="name" data-label={copy.name}>{copy.name}*</label>
       <input
         type="text"
         id="name"
         name="name"
         required
-        placeholder="Your name"
+        placeholder={copy.namePlaceholder}
         autocomplete="name"
       />
       <div class="error-message" id="nameError"></div>
     </div>
 
     <div class="form-group">
-      <label for="email">Email*</label>
+      <label for="email" data-label={copy.email}>{copy.email}*</label>
       <input
         type="email"
         id="email"
         name="email"
         required
-        placeholder="your@email.com"
+        placeholder={copy.emailPlaceholder}
         autocomplete="email"
       />
       <div class="error-message" id="emailError"></div>
@@ -108,38 +181,40 @@ const nextSteps = [
 
   <div class="form-row">
     <div class="form-group">
-      <label for="phone">Phone</label>
+      <label for="phone" data-label={copy.phone}>{copy.phone}</label>
       <input
         type="tel"
         id="phone"
         name="phone"
-        placeholder="Optional"
+        placeholder={copy.optional}
+        data-optional={copy.optional}
         autocomplete="tel"
       />
       <div class="error-message" id="phoneError"></div>
     </div>
 
     <div class="form-group">
-      <label for="subject">Subject*</label>
+      <label for="subject" data-label={copy.subject}>{copy.subject}*</label>
       <select id="subject" name="subject" required>
-        <option value="General">General</option>
-        <option value="Code Review">Code Review</option>
-        <option value="Workshop">Workshop</option>
-        <option value="Development">Development</option>
-        <option value="Feedback">Feedback</option>
-        <option value="Other">Other</option>
+        {
+          /* The values stay English: they are what the call-to-action
+             links preselect and what the enquiry email is filed under. */
+          Object.entries(copy.subjects).map(([value, label]) => (
+            <option value={value}>{label}</option>
+          ))
+        }
       </select>
       <div class="error-message" id="subjectError"></div>
     </div>
   </div>
 
   <div class="form-group">
-    <label for="content">Message*</label>
+    <label for="content" data-label={copy.message}>{copy.message}*</label>
     <textarea
       id="content"
       name="content"
       required
-      placeholder="What are you building, and where does it hurt?"></textarea>
+      placeholder={copy.messagePlaceholder}></textarea>
     <div class="error-message" id="contentError"></div>
   </div>
 
@@ -156,16 +231,16 @@ const nextSteps = [
     >
     </div>
     <div id="turnstilePlaceholder" class="turnstile-placeholder" hidden>
-      <span>Spam protection needs a cookie to load.</span>
-      <button type="button" id="enableTurnstile">Accept cookies to enable</button>
+      <span>{copy.spam}</span>
+      <button type="button" id="enableTurnstile">{copy.enable}</button>
     </div>
     <div class="error-message" id="turnstileError"></div>
   </div>
 
   <div class="submit-group">
     <button type="submit" id="contactSubmit">
-      <span id="submitText">Send message</span>
-      <span id="submitCheck" style="display:none;">Sent ✔</span>
+      <span id="submitText">{copy.send}</span>
+      <span id="submitCheck" style="display:none;">{copy.sent}</span>
     </button>
     <div class="error-message" id="submitError"></div>
   </div>
@@ -311,6 +386,24 @@ const nextSteps = [
       "submitError",
     ) as HTMLDivElement | null;
 
+    // Messages in the language of the page, written into the form by the
+    // server; the English ones are the fallback.
+    const text: Record<string, string> = {
+      required: "{label} is required.",
+      email: "Please enter a valid email address.",
+      verify: "Please complete the verification.",
+      failed: "Failed to send message. Please try again.",
+      error: "An error occurred. Please try again later.",
+    };
+    try {
+      Object.assign(text, JSON.parse(form?.dataset.copy ?? "{}"));
+    } catch {
+      /* English it is */
+    }
+    const labelOf = (id: string, fallback: string) =>
+      document.querySelector<HTMLElement>(`label[for="${id}"]`)?.dataset.label ??
+      fallback;
+
     // Turnstile token state
     let turnstileToken: string = "";
 
@@ -398,11 +491,11 @@ const nextSteps = [
       const required =
         field.required || (!!input && "required" in input && input.required);
       if (required && !value) {
-        error = `${field.label} is required.`;
+        error = text.required.replace("{label}", labelOf(field.id, field.label));
       } else if (field.type === "email" && value) {
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailPattern.test(value)) {
-          error = "Please enter a valid email address.";
+          error = text.email;
         }
       }
       // Only show error if dirty or form submitted
@@ -459,8 +552,7 @@ const nextSteps = [
         ) as HTMLDivElement | null;
         if (!turnstileToken) {
           if (turnstileError)
-            turnstileError.textContent =
-              "Please complete the verification.";
+            turnstileError.textContent = text.verify;
           return;
         }
 
@@ -529,16 +621,14 @@ const nextSteps = [
             validateForm();
           } else {
             if (submitError)
-              submitError.textContent =
-                "Failed to send message. Please try again.";
+              submitError.textContent = text.failed;
             if (button) button.disabled = false;
             if (submitText) submitText.style.display = "inline";
             if (submitCheck) submitCheck.style.display = "none";
           }
         } catch (err) {
           if (submitError)
-            submitError.textContent =
-              "An error occurred. Please try again later.";
+            submitError.textContent = text.error;
           if (button) button.disabled = false;
           if (submitText) submitText.style.display = "inline";
           if (submitCheck) submitCheck.style.display = "none";

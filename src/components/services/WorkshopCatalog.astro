@@ -11,9 +11,10 @@ import effectiveAngular from "../../assets/workshop/effective_angular.jpg";
 import ngPoland from "../../assets/workshop/ng_poland.jpg";
 import talk1 from "../../assets/workshop/talk_1.jpg";
 import talk2 from "../../assets/workshop/talk_2.png";
+import { useLocale } from "../../i18n";
 import {
-  TAILORED_WORKSHOP,
-  WORKSHOPS,
+  tailoredWorkshop,
+  workshops,
   type WorkshopId,
 } from "../../lib/workshops";
 
@@ -28,16 +29,54 @@ interface Props {
 
 const { id = "catalog", title, intro, subject, tone = "light" } = Astro.props;
 
+const { locale, t } = useLocale(Astro);
+const WORKSHOPS = workshops(locale);
+const TAILORED_WORKSHOP = tailoredWorkshop(locale);
+
 /* What each workshop is, in one line. The long description stays in the
    catalogue data for search engines and the llms files. */
-const pitches: Record<WorkshopId | "tailored", string> = {
-  ai: "Agents that take a ticket, write the code and the tests, and open the pull request.",
-  "ai-frontend":
-    "Dashboards that answer questions, chats that reply with components, one message that runs a whole task.",
-  "nx-monorepo": "A workspace that shares more code, ships faster and keeps its structure.",
-  "enterprise-angular": "Structure for an Angular app that grew faster than its architecture.",
-  tailored: "One topic, a mix of several, or something nobody has written a course for yet.",
-};
+const pitches: Record<WorkshopId | "tailored", string> = t({
+  en: {
+    ai: "Agents that take a ticket, write the code and the tests, and open the pull request.",
+    "ai-frontend":
+      "Dashboards that answer questions, chats that reply with components, one message that runs a whole task.",
+    "nx-monorepo": "A workspace that shares more code, ships faster and keeps its structure.",
+    "enterprise-angular": "Structure for an Angular app that grew faster than its architecture.",
+    tailored: "One topic, a mix of several, or something nobody has written a course for yet.",
+  },
+  nl: {
+    ai: "Agents die een ticket oppakken, de code en de tests schrijven en de pull request openen.",
+    "ai-frontend":
+      "Dashboards die vragen beantwoorden, chats die antwoorden met componenten, één bericht dat een hele taak uitvoert.",
+    "nx-monorepo": "Een workspace die meer code deelt, sneller oplevert en zijn structuur behoudt.",
+    "enterprise-angular": "Structuur voor een Angular-app die sneller groeide dan zijn architectuur.",
+    tailored: "Eén onderwerp, een mix van meerdere, of iets waar nog niemand een cursus voor heeft geschreven.",
+  },
+});
+
+const copy = t({
+  en: {
+    cover: "What we cover",
+    leaveWith: "You leave with",
+    interested: (workshop: string) => `I am interested in the ${workshop} workshop.`,
+    book: "Book this workshop",
+    howItWorks: "How it works",
+    tailoredMessage:
+      "I am interested in a workshop built around my team. Here is what is slowing us down:",
+    planTailored: "Plan a tailored workshop",
+  },
+  nl: {
+    cover: "Wat we behandelen",
+    leaveWith: "Je gaat naar huis met",
+    interested: (workshop: string) =>
+      `Ik heb interesse in de workshop ${workshop}.`,
+    book: "Boek deze workshop",
+    howItWorks: "Hoe het werkt",
+    tailoredMessage:
+      "Ik heb interesse in een workshop op maat voor mijn team. Dit is wat ons vertraagt:",
+    planTailored: "Plan een workshop op maat",
+  },
+});
 
 const images: Record<WorkshopId, { src: ImageMetadata; position: string }> = {
   ai: { src: talk2, position: "center" },
@@ -76,14 +115,14 @@ const images: Record<WorkshopId, { src: ImageMetadata; position: string }> = {
               <h3 class="workshop__title">{workshop.title}</h3>
               <p class="workshop__description">{pitches[workshop.id]}</p>
               <details class="workshop__more">
-                <summary>What we cover</summary>
+                <summary>{copy.cover}</summary>
                 <ul class="workshop__bullets">
                   {workshop.bullets.map((point) => (
                     <li>{point}</li>
                   ))}
                 </ul>
                 <p class="workshop__outcome">
-                  <span class="workshop__outcome-label">You leave with</span>
+                  <span class="workshop__outcome-label">{copy.leaveWith}</span>
                   {workshop.outcome}
                 </p>
               </details>
@@ -91,9 +130,9 @@ const images: Record<WorkshopId, { src: ImageMetadata; position: string }> = {
                 class="workshop__cta"
                 href="#contactForm"
                 data-subject={subject}
-                data-message={`I am interested in the ${workshop.title} workshop.`}
+                data-message={copy.interested(workshop.title)}
               >
-                Book this workshop
+                {copy.book}
               </a>
             </div>
           </article>
@@ -108,12 +147,12 @@ const images: Record<WorkshopId, { src: ImageMetadata; position: string }> = {
         </div>
         <div class="workshop__body workshop__body--second">
           <details class="workshop__more">
-            <summary>How it works</summary>
+            <summary>{copy.howItWorks}</summary>
             <ul class="workshop__bullets">
               {TAILORED_WORKSHOP.bullets.map((point) => <li>{point}</li>)}
             </ul>
             <p class="workshop__outcome">
-              <span class="workshop__outcome-label">You leave with</span>
+              <span class="workshop__outcome-label">{copy.leaveWith}</span>
               {TAILORED_WORKSHOP.outcome}
             </p>
           </details>
@@ -121,9 +160,9 @@ const images: Record<WorkshopId, { src: ImageMetadata; position: string }> = {
             class="workshop__cta"
             href="#contactForm"
             data-subject={subject}
-            data-message="I am interested in a workshop built around my team. Here is what is slowing us down:"
+            data-message={copy.tailoredMessage}
           >
-            Plan a tailored workshop
+            {copy.planTailored}
           </a>
         </div>
       </article>

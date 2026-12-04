@@ -6,6 +6,7 @@
  * the navigation; the pitch is the page above.
  */
 import { COMPANY, PROFILES } from "../consts";
+import { useLocale } from "../i18n";
 
 interface Props {
   /** Kept so existing pages keep compiling; the footer is the same thin
@@ -14,6 +15,24 @@ interface Props {
 }
 
 const year = new Date().getFullYear();
+
+/* The legal pages exist in English only; their links keep the English
+   address in every language. */
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    terms: "Terms",
+    privacy: "Privacy",
+    cookies: "Cookies",
+    settings: "Cookie settings",
+  },
+  nl: {
+    terms: "Voorwaarden",
+    privacy: "Privacy",
+    cookies: "Cookies",
+    settings: "Cookie-instellingen",
+  },
+});
 ---
 
 <footer class="footer">
@@ -39,12 +58,12 @@ const year = new Date().getFullYear();
           </li>
         )
       }
-      <li><a href="/legal/terms/">Terms</a></li>
-      <li><a href="/legal/privacy/">Privacy</a></li>
-      <li><a href="/legal/cookies/">Cookies</a></li>
+      <li><a href="/legal/terms/">{copy.terms}</a></li>
+      <li><a href="/legal/privacy/">{copy.privacy}</a></li>
+      <li><a href="/legal/cookies/">{copy.cookies}</a></li>
       <li>
         <button type="button" class="footer__link-button" id="cookieSettings">
-          Cookie settings
+          {copy.settings}
         </button>
       </li>
     </ul>

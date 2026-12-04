@@ -8,6 +8,11 @@
  * A case study page has a fixed order: who, when and in what role; the
  * figures; then Situation, What I did and Result from the markdown body;
  * the stack; an optional client quote; and the services it belongs to.
+ *
+ * This file builds the English pages. The Dutch ones are built by
+ * src/pages/nl/case-studies/[...slug].astro, which renders this same page
+ * with the Dutch case studies; the labels here follow the language of the
+ * URL.
  */
 import { render } from "astro:content";
 import PageLayout from "../../layouts/PageLayout.astro";
@@ -15,10 +20,12 @@ import ContactDialog from "../../components/ContactDialog.astro";
 import ProofQuote from "../../components/ProofQuote.astro";
 import {
   caseStudyHref,
+  caseStudySlug,
   getCaseStudies,
   type CaseStudy,
 } from "../../lib/case-studies";
 import { getService } from "../../lib/services";
+import { useLocale } from "../../i18n";
 import { SNIPPETS, type SnippetKey } from "../../lib/testimonials";
 
 interface Props {
@@ -27,18 +34,48 @@ interface Props {
 }
 
 export async function getStaticPaths() {
-  const studies = await getCaseStudies();
+  const studies = await getCaseStudies("en");
   if (studies.length === 0) return [];
   return [
     { params: { slug: undefined }, props: { studies } satisfies Props },
     ...studies.map((study) => ({
-      params: { slug: study.id },
+      params: { slug: caseStudySlug(study) },
       props: { study, studies } satisfies Props,
     })),
   ];
 }
 
 const { study, studies } = Astro.props;
+const { locale, t, href } = useLocale(Astro);
+const copy = t({
+  en: {
+    listing: "Case studies",
+    listingTitle: "Case studies | Heckers Software",
+    lede: "What I delivered inside client teams: the situation, the work, the result and the stack.",
+    back: "All case studies",
+    draftTitle: "Draft. To confirm before publishing",
+    draft: "Draft",
+    stack: "Stack",
+    service: "The service behind it",
+    quote: "Client quote",
+    ask: "A similar problem in your team?",
+    cta: "Book a discovery call",
+  },
+  nl: {
+    listing: "Cases",
+    listingTitle: "Cases | Heckers Software",
+    lede: "Wat ik bij klanten heb opgeleverd: de situatie, het werk, het resultaat en de stack.",
+    back: "Alle cases",
+    draftTitle: "Concept. Te bevestigen voor publicatie",
+    draft: "Concept",
+    stack: "Stack",
+    service: "De dienst erachter",
+    quote: "Wat de klant zegt",
+    ask: "Een vergelijkbaar probleem in jouw team?",
+    cta: "Boek een kennismakingsgesprek",
+  },
+});
+const listingHref = href("/case-studies/");
 const rendered = study ? await render(study) : undefined;
 const Content = rendered?.Content;
 const data = study?.data;
@@ -52,10 +89,8 @@ const drafts = studies.some((item) => item.data.draft);
 
 const title = data
   ? `${data.client}: ${data.title} | Heckers Software`
-  : "Case studies | Heckers Software";
-const description =
-  data?.summary ??
-  "What I delivered inside client teams: the situation, the work, the result and the stack.";
+  : copy.listingTitle;
+const description = data?.summary ?? copy.lede;
 ---
 
 <PageLayout
@@ -65,10 +100,10 @@ const description =
   breadcrumbs={
     data
       ? [
-          { name: "Case studies", path: "/case-studies/" },
-          { name: data.client, path: caseStudyHref(study!) },
+          { name: copy.listing, path: listingHref },
+          { name: data.client, path: caseStudyHref(study!, locale) },
         ]
-      : [{ name: "Case studies", path: "/case-studies/" }]
+      : [{ name: copy.listing, path: listingHref }]
   }
   compactFooter
 >
@@ -77,8 +112,8 @@ const description =
       <article class="case">
         <header class="case__head">
           <div class="case__inner">
-            <a class="case__back" href="/case-studies/">
-              <span aria-hidden="true">&larr;</span> All case studies
+            <a class="case__back" href={listingHref}>
+              <span aria-hidden="true">&larr;</span> {copy.back}
             </a>
             <p class="case__client">{data.client}</p>
             <h1 class="case__title">{data.title}</h1>
@@ -96,7 +131,7 @@ const description =
           <aside class="confirm" aria-labelledby="confirm-heading">
             <div class="case__inner">
               <h2 class="confirm__title" id="confirm-heading">
-                Draft. To confirm before publishing
+                {copy.draftTitle}
               </h2>
               <ul class="confirm__list">
                 {data.toConfirm.map((item) => (
@@ -131,7 +166,7 @@ const description =
                 {data.stack.length > 0 && (
                   <section aria-labelledby="stack-heading">
                     <h2 class="side__title" id="stack-heading">
-                      Stack
+                      {copy.stack}
                     </h2>
                     <ul class="stack">
                       {data.stack.map((item) => (
@@ -143,11 +178,11 @@ const description =
                 {data.services.length > 0 && (
                   <section aria-labelledby="service-heading">
                     <h2 class="side__title" id="service-heading">
-                      The service behind it
+                      {copy.service}
                     </h2>
                     <ul class="side__links">
                       {data.services.map((slug) => {
-                        const service = getService(slug);
+                        const service = getService(slug, locale);
                         return (
                           <li>
                             <a href={service.href}>{service.name}</a>
@@ -165,7 +200,7 @@ const description =
         {quote && (
           <div class="case__band case__band--quote">
             <div class="case__inner">
-              <h2 class="side__title">Client quote</h2>
+              <h2 class="side__title">{copy.quote}</h2>
               <ProofQuote snippet={quote} tone="dark" />
             </div>
           </div>
@@ -173,9 +208,9 @@ const description =
 
         <div class="case__band case__band--cta">
           <div class="case__inner">
-            <p class="case__ask">A similar problem in your team?</p>
+            <p class="case__ask">{copy.ask}</p>
             <a class="case__cta" href="#contactForm">
-              Book a discovery call
+              {copy.cta}
               <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
@@ -184,20 +219,17 @@ const description =
     ) : (
       <section class="cases">
         <div class="case__inner">
-          <h1 class="case__title">Case studies</h1>
-          <p class="cases__lede">
-            What I delivered inside client teams: the situation, the work,
-            the result and the stack.
-          </p>
+          <h1 class="case__title">{copy.listing}</h1>
+          <p class="cases__lede">{copy.lede}</p>
           <ol class="cases__list">
             {studies.map((item) => (
               <li class="cases__item">
                 <p class="case__client">
                   {item.data.client}
-                  {item.data.draft && <span class="badge">Draft</span>}
+                  {item.data.draft && <span class="badge">{copy.draft}</span>}
                 </p>
                 <h2 class="cases__title">
-                  <a href={caseStudyHref(item)} target="_blank" rel="noopener">{item.data.title}</a>
+                  <a href={caseStudyHref(item, locale)} target="_blank" rel="noopener">{item.data.title}</a>
                 </h2>
                 {item.data.summary && (
                   <p class="cases__copy">{item.data.summary}</p>

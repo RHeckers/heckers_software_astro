@@ -23,6 +23,89 @@
 import { PRICING, VAT_NOTE, euro } from "../lib/pricing";
 import ProofQuote from "./ProofQuote.astro";
 import type { SnippetKey } from "../lib/testimonials";
+import { useLocale } from "../i18n";
+
+const { locale, t, href } = useLocale(Astro);
+const copy = t({
+  en: {
+    title: "Which one sounds like you?",
+    art: {
+      discover: "Discover",
+      build: "Build and integrate AI",
+      ship: "Ship to production",
+    },
+    services: [
+      {
+        title: "Forward-deployed engineering",
+        copy: "A senior engineer who takes an outcome off your hands and delivers it end to end: discovery, development, AI integration and deployment.",
+        label: "How an engagement runs",
+      },
+      {
+        title: "Architecture assessment",
+        copy: "I read your Angular or Nx codebase from the outside and hand you a ranked report and a roadmap. Fixed scope, two to three weeks. The diagnosis before anyone builds.",
+        label: "Everything about the assessment",
+      },
+      {
+        title: "Workshops and training",
+        copy: "Hands-on training on your own codebase: automating development with AI agents, AI-driven front ends, Nx monorepos and enterprise Angular architecture. So your team keeps the pace after I leave.",
+        label: "See all workshops",
+      },
+    ],
+    lines: [
+      {
+        says: "Our pilot or backlog is stuck",
+        terms: "Fixed price per outcome",
+      },
+      {
+        says: "We want an expert diagnosis",
+        terms: `From ${euro(PRICING.assessment.minimum, locale)}`,
+      },
+      {
+        says: "Our team want to improve",
+        terms: `From ${euro(PRICING.workshops.oneDay, locale)} a day`,
+      },
+    ],
+  },
+  nl: {
+    title: "In welke herken je jezelf?",
+    art: {
+      discover: "Discovery",
+      build: "Bouwen en AI integreren",
+      ship: "Naar productie",
+    },
+    services: [
+      {
+        title: "Forward-deployed engineering",
+        copy: "Een senior engineer die een resultaat van je overneemt en het van begin tot eind oplevert: discovery, ontwikkeling, AI-integratie en deployment.",
+        label: "Zo verloopt een opdracht",
+      },
+      {
+        title: "Architecture assessment",
+        copy: "Ik lees je Angular- of Nx-codebase van buitenaf en lever een geprioriteerd rapport en een roadmap. Vaste scope, twee tot drie weken. De diagnose voordat iemand gaat bouwen.",
+        label: "Alles over het assessment",
+      },
+      {
+        title: "Workshops en training",
+        copy: "Hands-on training op je eigen codebase: development automatiseren met AI-agents, AI-gedreven front-ends, Nx-monorepo's en enterprise Angular-architectuur. Zodat je team het tempo vasthoudt als ik weer weg ben.",
+        label: "Bekijk alle workshops",
+      },
+    ],
+    lines: [
+      {
+        says: "Onze pilot of backlog zit vast",
+        terms: "Vaste prijs per resultaat",
+      },
+      {
+        says: "We willen een diagnose van een expert",
+        terms: `Vanaf ${euro(PRICING.assessment.minimum, locale)}`,
+      },
+      {
+        says: "Ons team wil beter worden",
+        terms: `Vanaf ${euro(PRICING.workshops.oneDay, locale)} per dag`,
+      },
+    ],
+  },
+});
 
 /* Two clients under the three answers: what working together left behind.
    Neither quote is used elsewhere on the home page. */
@@ -37,12 +120,11 @@ const NODES =
 const ACCENT_NODE = `style="fill: color-mix(in srgb, var(--c-accent) 14%, transparent); stroke: ${ACCENT}"`;
 const FONT = 'font-family="chillax, sans-serif" text-anchor="middle"';
 
-const services = [
+/* The wording of each column is in `copy.services` and `copy.lines`,
+   in this order. */
+const columns = [
   {
-    title: "Forward-deployed engineering",
-    copy: "A senior engineer who takes an outcome off your hands and delivers it end to end: discovery, development, AI integration and deployment.",
-    href: "/services/forward-deployed-engineering/",
-    label: "How an engagement runs",
+    href: href("/services/forward-deployed-engineering/"),
     /* Three connected stages: discover, build, ship. */
     art: `
       <g ${EDGES}>
@@ -55,17 +137,14 @@ const services = [
         <rect class="art-layer art-step-3" x="40" y="106" width="140" height="30" rx="8" />
       </g>
       <g ${FONT} font-size="12.5" font-weight="500" style="fill: var(--c-dark)">
-        <text x="110" y="36.5" style="fill: var(--c-dark)">Discover</text>
-        <text class="art-label" x="110" y="81.5">Build and integrate AI</text>
-        <text class="art-label" x="110" y="125.5">Ship to production</text>
+        <text x="110" y="36.5" style="fill: var(--c-dark)">${copy.art.discover}</text>
+        <text class="art-label" x="110" y="81.5">${copy.art.build}</text>
+        <text class="art-label" x="110" y="125.5">${copy.art.ship}</text>
       </g>
     `,
   },
   {
-    title: "Architecture assessment",
-    copy: "I read your Angular or Nx codebase from the outside and hand you a ranked report and a roadmap. Fixed scope, two to three weeks. The diagnosis before anyone builds.",
-    href: "/services/architecture-assessment/",
-    label: "Everything about the assessment",
+    href: href("/services/architecture-assessment/"),
     /* A dependency graph with one circular dependency flagged. */
     art: `
       <g ${EDGES}>
@@ -95,10 +174,7 @@ const services = [
     `,
   },
   {
-    title: "Workshops and training",
-    copy: "Hands-on training on your own codebase: automating development with AI agents, AI-driven front ends, Nx monorepos and enterprise Angular architecture. So your team keeps the pace after I leave.",
-    href: "/services/workshops/",
-    label: "See all workshops",
+    href: href("/services/workshops/"),
     /* A classroom: a screen with code being walked through, three
        attendees in front of it, and a check on the one who just got it. */
     art: `
@@ -131,25 +207,10 @@ const services = [
   },
 ];
 
-/* What each column says, in the order of `services`. */
-const lines = [
-  {
-    says: "Our pilot or backlog is stuck",
-    terms: "Fixed price per outcome",
-  },
-  {
-    says: "We want an expert diagnosis",
-    terms: `From ${euro(PRICING.assessment.minimum)}`,
-  },
-  {
-    says: "Our team want to improve",
-    terms: `From ${euro(PRICING.workshops.oneDay)} a day`,
-  },
-];
-
-const offers = services.map((service, index) => ({
-  ...service,
-  ...lines[index],
+const offers = columns.map((column, index) => ({
+  ...column,
+  ...copy.services[index],
+  ...copy.lines[index],
 }));
 
 interface Props {
@@ -167,7 +228,7 @@ const { tone = "light" } = Astro.props;
 >
   <div class="services__inner">
     <h2 class="services__title" id="services-heading">
-      Which one sounds like you?
+      {copy.title}
     </h2>
 
     <ul class="offers">

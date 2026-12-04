@@ -38,79 +38,518 @@ import ProofRow from "../../components/ProofRow.astro";
 import ProcessSteps from "../../components/services/ProcessSteps.astro";
 import Tiers from "../../components/services/Tiers.astro";
 import Faq from "../../components/services/Faq.astro";
-import { FAQS } from "../../lib/faqs";
+import { faqs } from "../../lib/faqs";
 import ProofQuote from "../../components/ProofQuote.astro";
 import ContactDialog from "../../components/ContactDialog.astro";
-import { CAPACITY_STATEMENT, COMPANY } from "../../consts";
+import { COMPANY, capacityStatement } from "../../consts";
 import { getService } from "../../lib/services";
+import { useLocale } from "../../i18n";
 
-const service = getService("forward-deployed-engineering");
+const { locale, t } = useLocale(Astro);
+const service = getService("forward-deployed-engineering", locale);
 
-const title = "Forward-Deployed Engineering: Software & AI, End to End";
-const description =
-  "A senior engineer who delivers end to end: discovery, development, AI integration and deployment. AI is one of the tools, used where it earns its place.";
+const MIT_SOURCE = "MIT NANDA, The GenAI Divide: State of AI in Business 2025";
 
-const tiers = [
-  {
-    name: "Minimum",
-    tagline: "One outcome you can already describe, delivered end to end.",
-    duration: "One outcome, delivered in 4 weeks or less",
-    price: {
-      amount: "Fixed price",
-      detail: "per outcome, set after a few days of scoping",
-    },
-    includes: [
-      "A few days of scoping, then a fixed price",
-      "Front end, API, data and integrations, in your repositories",
-      "Tests and a deployment pipeline from the first week",
-      "New working software every two weeks",
-      "Documentation and a handover session",
+const copy = t({
+  en: {
+    title: "Forward-Deployed Engineering: Software & AI, End to End",
+    description:
+      "A senior engineer who delivers end to end: discovery, development, AI integration and deployment. AI is one of the tools, used where it earns its place.",
+    breadcrumb: "Forward-deployed engineering",
+    serviceType: "End-to-end software delivery and AI integration",
+    areaServed: "Europe",
+    audiences: ["Enterprise teams", "Scale-ups", "Startups"],
+    catalogName: "Engagement models",
+    tiers: [
+      {
+        name: "Minimum",
+        tagline: "One outcome you can already describe, delivered end to end.",
+        duration: "One outcome, delivered in 4 weeks or less",
+        price: {
+          amount: "Fixed price",
+          detail: "per outcome, set after a few days of scoping",
+        },
+        includes: [
+          "A few days of scoping, then a fixed price",
+          "Front end, API, data and integrations, in your repositories",
+          "Tests and a deployment pipeline from the first week",
+          "New working software every two weeks",
+          "Documentation and a handover session",
+        ],
+      },
+      {
+        name: "Standard",
+        badge: "Most companies choose this",
+        recommended: true,
+        tagline: "Discovery first, I find the highest-impact outcomes and deliver them.",
+        duration: "Two-week discovery, then two-week increments",
+        price: {
+          amount: "Fixed price",
+          detail: "per outcome, set after discovery",
+        },
+        includes: [
+          "Everything in Minimum",
+          "Two-week discovery: a ranked list and a scoped plan",
+          "Solutions delivered in two-week increments",
+          "AI wired in where it earns its place, with guardrails",
+          "A demo every two weeks with your stakeholders",
+          "More hands brought in when the scope needs them",
+        ],
+      },
+      {
+        name: "Advanced",
+        tagline: "A roadmap of outcomes, quarter by quarter.",
+        duration: "Quarterly, renewed per outcome list",
+        price: {
+          amount: "Fixed price",
+          detail: "per outcome, planned a quarter at a time",
+        },
+        includes: [
+          "Everything in Standard",
+          "Roadmap refreshed every quarter with the people who do the work",
+          "A team assembled when one person is not enough",
+          "AI integration and deployment, with guardrails and a person in the loop",
+          "AI enablement for your own developers",
+          "Bi-weekly steering with leadership",
+        ],
+      },
     ],
-  },
-  {
-    name: "Standard",
-    badge: "Most companies choose this",
-    recommended: true,
-    tagline: "Discovery first, I find the highest-impact outcomes and deliver them.",
-    duration: "Two-week discovery, then two-week increments",
-    price: {
-      amount: "Fixed price",
-      detail: "per outcome, set after discovery",
+    hero: {
+      eyebrow: "Forward-deployed engineering",
+      note: "Fixed price per outcome. No obligation.",
+      titleStart: "One senior engineer. Idea to ",
+      titleEm: "production.",
     },
-    includes: [
-      "Everything in Minimum",
-      "Two-week discovery: a ranked list and a scoped plan",
-      "Solutions delivered in two-week increments",
-      "AI wired in where it earns its place, with guardrails",
-      "A demo every two weeks with your stakeholders",
-      "More hands brought in when the scope needs them",
-    ],
-  },
-  {
-    name: "Advanced",
-    tagline: "A roadmap of outcomes, quarter by quarter.",
-    duration: "Quarterly, renewed per outcome list",
-    price: {
-      amount: "Fixed price",
-      detail: "per outcome, planned a quarter at a time",
+    evidence: {
+      title: "What the numbers say about AI",
+      intro: "I break the cycle of failed AI initiatives.",
+      stats: [
+        {
+          value: "95%",
+          label: "of enterprise AI pilots return nothing measurable.",
+          source: MIT_SOURCE,
+        },
+        {
+          value: "88%",
+          label: "of AI proofs of concept never reach production.",
+          source: "IDC, 2025",
+        },
+        {
+          value: "2×",
+          label: "as many reach production when built with an outside partner.",
+          source: MIT_SOURCE,
+        },
+      ],
+      meaning: "The demo is the easy part. The last mile needs an owner.",
     },
-    includes: [
-      "Everything in Standard",
-      "Roadmap refreshed every quarter with the people who do the work",
-      "A team assembled when one person is not enough",
-      "AI integration and deployment, with guardrails and a person in the loop",
-      "AI enablement for your own developers",
-      "Bi-weekly steering with leadership",
-    ],
+    symptoms: {
+      title: "Twelve signs your company is behind on AI automation",
+      intro: "Untick what you can honestly rule out. What is left is your score.",
+      items: [
+        "Someone retypes data from PDFs, emails or one system into another every week.",
+        "Customer questions with a standard answer still wait for a person to type it.",
+        "Reports are assembled by hand in a spreadsheet before every management meeting.",
+        "AI in your company means a few people with a chat subscription and no shared way of working.",
+        "There is an AI policy, or a plan to write one, but no model running inside a business process.",
+        "Documents are read, classified and routed by people, one at a time.",
+        "Your developers type every line themselves; coding agents are not set up on your repositories.",
+        "Nobody can name a process where a model does the first draft and a person checks it.",
+        "An AI pilot impressed everyone last year and is used by no one today.",
+        "Approvals wait in one inbox, and when that person is on holiday they wait longer.",
+        "The data a model would need lives in four systems, and nobody owns getting it together.",
+        "A competitor, supplier or customer has mentioned what they automated, and you have no answer yet.",
+      ],
+      verdicts: [
+        {
+          min: 0,
+          title: "Ahead of the pack.",
+          copy: "Models already do real work in your company. I add the next outcome, not the first.",
+        },
+        {
+          min: 2,
+          title: "Typical.",
+          copy: "A subscription here, a pilot there, the real work still by hand. Every tick is a step a model could draft tomorrow.",
+        },
+        {
+          min: 5,
+          title: "Falling behind.",
+          copy: "The hours behind these ticks usually add up to a few salaries a year. A two-week discovery puts that number on paper.",
+        },
+        {
+          min: 8,
+          title: "The gap is growing.",
+          copy: "Others automated these steps a year ago. Another pilot will not close the gap. Shipping to production will.",
+        },
+      ],
+      ctaLabel: "Talk about your score",
+    },
+    insights: {
+      title: "One engineer owns discovery to deployment",
+      intro: "One owner, accountable until it is live, with AI where it earns its place.",
+      items: [
+        {
+          figure: "discovery",
+          title: "Discover what saves the most.",
+          copy: "I sit with the people who do the work and rank what software and AI would save.",
+        },
+        {
+          figure: "last-mile",
+          title: "Build the last mile.",
+          copy: "The ERP, the data, the identity provider, the pipeline. In your repositories.",
+        },
+        {
+          figure: "feature",
+          title: "Integrate AI where it earns its place.",
+          copy: "One workflow step, a model, guardrails, and a person checking the output.",
+        },
+        {
+          figure: "owner",
+          title: "Deploy it, and own it until it runs.",
+          copy: "One accountable owner in production. That is why I price per outcome.",
+        },
+      ],
+    },
+    outcomes: {
+      title: "What changes for your company",
+      stat: {
+        value: "2×",
+        label: "as many initiatives reach production with an outside partner.",
+        source: "MIT NANDA, 2025",
+      },
+      items: [
+        {
+          title: "Software and AI live in production",
+          detail: "Wired into your systems, your data and your Monday morning.",
+        },
+        {
+          title: "One owner instead of a team to align",
+          detail: "Coding agents do the typing. One senior engineer owns the outcome.",
+        },
+        {
+          title: "A fixed price per outcome",
+          detail: "Agreed before I build. The number does not change.",
+        },
+        {
+          title: "Everything in your repositories",
+          detail: "Code, pipelines and decisions are yours from the first commit.",
+        },
+        {
+          title: "A team that keeps the pace",
+          detail: "Your developers get a working session, not just a document.",
+        },
+      ],
+    },
+    process: {
+      title: "How an engagement runs",
+      intro: "Fixed steps. Short loops. No long silences.",
+      deliverablesTitle: "What you can count on",
+      deliverables: [
+        "A scoped plan and a fixed price before you commit",
+        "Everything in your repositories and accounts from day one",
+        "Working software to click through every two weeks",
+        "The person you talk to is the person who builds",
+      ],
+      steps: [
+        {
+          title: "Discovery",
+          when: "Week 1–2",
+          copy: "I sit with the people who do the work. It ends in a ranked list of what saves the most.",
+        },
+        {
+          title: "Scope and commit",
+          when: "End of week 2",
+          copy: "The top of the list gets a fixed price and a timeline. You decide.",
+        },
+        {
+          title: "Foundation",
+          when: "Week 3",
+          copy: "Data model, integrations and pipeline, fitted to your landscape. Security is in the room from the start.",
+        },
+        {
+          title: "Build in short cycles",
+          when: "Every 2 weeks",
+          copy: "Working software, reviewed with the people who will use it. Every demo is a release candidate.",
+        },
+        {
+          title: "AI integration",
+          when: "Where it earns its place",
+          copy: "A model takes over one workflow step, with guardrails and a person checking. If it does not earn its place, I say so.",
+        },
+        {
+          title: "Ship and hand over",
+          when: "Per outcome",
+          copy: "Live, monitored and documented. Then I take the next outcome, or leave it all in your hands.",
+        },
+      ],
+    },
+    proof: {
+      title: "Why companies trust me with it",
+      lede: "The words of people I have worked with.",
+    },
+    faqTitle: "Questions I hear first",
+    tiersBlock: {
+      title: "Three ways to start",
+      intro: "Every tier is a fixed price per outcome.",
+      serviceName: "forward-deployed engineering",
+      note: "Each outcome is priced before I build it. Default stack: Angular, TypeScript, .NET, Node.js, SQL and Azure, with the Claude and OpenAI APIs. Or yours.",
+      otherLabel: "Tell me what you need",
+    },
   },
-];
+  nl: {
+    title: "Forward-Deployed Engineering: software en AI, van begin tot eind",
+    description:
+      "Een senior engineer die van begin tot eind oplevert: discovery, ontwikkeling, AI-integratie en deployment. AI is een van de gereedschappen, ingezet waar het iets toevoegt.",
+    breadcrumb: "Forward-deployed engineering",
+    serviceType: "Softwareontwikkeling van begin tot eind en AI-integratie",
+    areaServed: "Europa",
+    audiences: ["Enterprise-teams", "Scale-ups", "Startups"],
+    catalogName: "Varianten",
+    tiers: [
+      {
+        name: "Minimum",
+        tagline: "Eén resultaat dat je al kunt omschrijven, van begin tot eind opgeleverd.",
+        duration: "Eén resultaat, opgeleverd in 4 weken of minder",
+        price: {
+          amount: "Vaste prijs",
+          detail: "per resultaat, bepaald na een paar dagen afbakenen",
+        },
+        includes: [
+          "Een paar dagen afbakenen, daarna een vaste prijs",
+          "Front-end, API, data en integraties, in jouw repositories",
+          "Tests en een deployment-pipeline vanaf de eerste week",
+          "Elke twee weken nieuwe werkende software",
+          "Documentatie en een overdrachtssessie",
+        ],
+      },
+      {
+        name: "Standaard",
+        badge: "De keuze van de meeste bedrijven",
+        recommended: true,
+        tagline: "Eerst discovery: ik vind de resultaten met de meeste impact en lever ze op.",
+        duration: "Twee weken discovery, daarna stappen van twee weken",
+        price: {
+          amount: "Vaste prijs",
+          detail: "per resultaat, bepaald na de discovery",
+        },
+        includes: [
+          "Alles uit Minimum",
+          "Twee weken discovery: een geprioriteerde lijst en een afgebakend plan",
+          "Oplossingen opgeleverd in stappen van twee weken",
+          "AI ingebouwd waar het iets toevoegt, met guardrails",
+          "Elke twee weken een demo met je stakeholders",
+          "Meer handen erbij als de scope erom vraagt",
+        ],
+      },
+      {
+        name: "Uitgebreid",
+        tagline: "Een roadmap van resultaten, kwartaal na kwartaal.",
+        duration: "Per kwartaal, verlengd per lijst met resultaten",
+        price: {
+          amount: "Vaste prijs",
+          detail: "per resultaat, een kwartaal vooruit gepland",
+        },
+        includes: [
+          "Alles uit Standaard",
+          "Elk kwartaal een bijgewerkte roadmap, samen met de mensen die het werk doen",
+          "Een team samengesteld als één persoon niet genoeg is",
+          "AI-integratie en deployment, met guardrails en een mens die meekijkt",
+          "AI-enablement voor je eigen developers",
+          "Tweewekelijks afstemmen met het management",
+        ],
+      },
+    ],
+    hero: {
+      eyebrow: "Forward-deployed engineering",
+      note: "Vaste prijs per resultaat. Vrijblijvend.",
+      titleStart: "Eén senior engineer. Van idee tot ",
+      titleEm: "productie.",
+    },
+    evidence: {
+      title: "Wat de cijfers zeggen over AI",
+      intro: "Ik doorbreek de cyclus van mislukte AI-initiatieven.",
+      stats: [
+        {
+          value: "95%",
+          label: "van de AI-pilots in grote bedrijven levert niets meetbaars op.",
+          source: MIT_SOURCE,
+        },
+        {
+          value: "88%",
+          label: "van de AI-proofs-of-concept haalt productie nooit.",
+          source: "IDC, 2025",
+        },
+        {
+          value: "2×",
+          label: "zo veel halen productie als ze met een externe partner worden gebouwd.",
+          source: MIT_SOURCE,
+        },
+      ],
+      meaning: "De demo is het makkelijke deel. De laatste stap heeft een eigenaar nodig.",
+    },
+    symptoms: {
+      title: "Twaalf signalen dat je bedrijf achterloopt met AI-automatisering",
+      intro: "Vink uit wat je eerlijk kunt uitsluiten. Wat overblijft is je score.",
+      items: [
+        "Iemand typt elke week gegevens over uit pdf's, e-mails of het ene systeem naar het andere.",
+        "Klantvragen met een standaardantwoord wachten nog steeds tot iemand het typt.",
+        "Rapportages worden voor elk managementoverleg met de hand in een spreadsheet samengesteld.",
+        "AI betekent in jullie bedrijf een paar mensen met een chatabonnement en geen gedeelde manier van werken.",
+        "Er is een AI-beleid, of een plan om er een te schrijven, maar er draait geen model in een bedrijfsproces.",
+        "Documenten worden door mensen gelezen, geclassificeerd en doorgestuurd, één voor één.",
+        "Je developers typen elke regel zelf; coding agents zijn niet ingericht op jullie repositories.",
+        "Niemand kan een proces noemen waarin een model de eerste versie maakt en een mens die controleert.",
+        "Een AI-pilot maakte vorig jaar indruk op iedereen en wordt vandaag door niemand gebruikt.",
+        "Goedkeuringen wachten in één inbox, en als die persoon op vakantie is wachten ze langer.",
+        "De data die een model nodig heeft staat in vier systemen, en niemand is ervoor verantwoordelijk om die bij elkaar te brengen.",
+        "Een concurrent, leverancier of klant vertelde wat ze hebben geautomatiseerd, en jullie hebben nog geen antwoord.",
+      ],
+      verdicts: [
+        {
+          min: 0,
+          title: "Voor op de rest.",
+          copy: "Modellen doen al echt werk in je bedrijf. Ik voeg het volgende resultaat toe, niet het eerste.",
+        },
+        {
+          min: 2,
+          title: "Gemiddeld.",
+          copy: "Hier een abonnement, daar een pilot, het echte werk nog met de hand. Elk vinkje is een stap die een model morgen kan voorbereiden.",
+        },
+        {
+          min: 5,
+          title: "Je raakt achter.",
+          copy: "De uren achter deze vinkjes tellen meestal op tot een paar salarissen per jaar. Een discovery van twee weken zet dat getal op papier.",
+        },
+        {
+          min: 8,
+          title: "Het gat wordt groter.",
+          copy: "Anderen automatiseerden deze stappen een jaar geleden. Nog een pilot dicht het gat niet. Naar productie gaan wel.",
+        },
+      ],
+      ctaLabel: "Bespreek je score",
+    },
+    insights: {
+      title: "Eén engineer, van discovery tot deployment",
+      intro: "Eén eigenaar, verantwoordelijk tot het live is, met AI waar het iets toevoegt.",
+      items: [
+        {
+          figure: "discovery",
+          title: "Ontdekken wat het meeste oplevert.",
+          copy: "Ik ga zitten bij de mensen die het werk doen en rangschik wat software en AI zouden besparen.",
+        },
+        {
+          figure: "last-mile",
+          title: "De laatste stap bouwen.",
+          copy: "Het ERP, de data, de identity provider, de pipeline. In jouw repositories.",
+        },
+        {
+          figure: "feature",
+          title: "AI integreren waar het iets toevoegt.",
+          copy: "Eén stap in de workflow, een model, guardrails en een mens die de uitkomst controleert.",
+        },
+        {
+          figure: "owner",
+          title: "Live zetten, en eigenaar blijven tot het draait.",
+          copy: "Eén verantwoordelijke eigenaar in productie. Daarom reken ik per resultaat.",
+        },
+      ],
+    },
+    outcomes: {
+      title: "Wat er voor je bedrijf verandert",
+      stat: {
+        value: "2×",
+        label: "zo veel initiatieven halen productie met een externe partner.",
+        source: "MIT NANDA, 2025",
+      },
+      items: [
+        {
+          title: "Software en AI live in productie",
+          detail: "Aangesloten op je systemen, je data en je maandagochtend.",
+        },
+        {
+          title: "Eén eigenaar in plaats van een team om af te stemmen",
+          detail: "Coding agents doen het typewerk. Eén senior engineer is eigenaar van het resultaat.",
+        },
+        {
+          title: "Een vaste prijs per resultaat",
+          detail: "Afgesproken voordat ik bouw. Het bedrag verandert niet.",
+        },
+        {
+          title: "Alles in jouw repositories",
+          detail: "Code, pipelines en beslissingen zijn van jou vanaf de eerste commit.",
+        },
+        {
+          title: "Een team dat het tempo vasthoudt",
+          detail: "Je developers krijgen een werksessie, niet alleen een document.",
+        },
+      ],
+    },
+    process: {
+      title: "Hoe een opdracht verloopt",
+      intro: "Vaste stappen. Korte cycli. Geen lange stiltes.",
+      deliverablesTitle: "Waar je op kunt rekenen",
+      deliverables: [
+        "Een afgebakend plan en een vaste prijs voordat je je vastlegt",
+        "Alles vanaf dag één in jouw repositories en accounts",
+        "Elke twee weken werkende software om doorheen te klikken",
+        "Degene met wie je praat is degene die bouwt",
+      ],
+      steps: [
+        {
+          title: "Discovery",
+          when: "Week 1–2",
+          copy: "Ik ga zitten bij de mensen die het werk doen. Het eindigt met een geprioriteerde lijst van wat het meeste oplevert.",
+        },
+        {
+          title: "Afbakenen en beslissen",
+          when: "Eind week 2",
+          copy: "De bovenkant van de lijst krijgt een vaste prijs en een planning. Jij beslist.",
+        },
+        {
+          title: "Fundament",
+          when: "Week 3",
+          copy: "Datamodel, integraties en pipeline, passend in jullie landschap. Security zit vanaf het begin aan tafel.",
+        },
+        {
+          title: "Bouwen in korte cycli",
+          when: "Elke 2 weken",
+          copy: "Werkende software, doorgenomen met de mensen die het gaan gebruiken. Elke demo is een release candidate.",
+        },
+        {
+          title: "AI-integratie",
+          when: "Waar het iets toevoegt",
+          copy: "Een model neemt één stap in de workflow over, met guardrails en een mens die controleert. Voegt het niets toe, dan zeg ik dat.",
+        },
+        {
+          title: "Live en overdragen",
+          when: "Per resultaat",
+          copy: "Live, gemonitord en gedocumenteerd. Daarna pak ik het volgende resultaat op, of laat ik alles in jouw handen.",
+        },
+      ],
+    },
+    proof: {
+      title: "Waarom bedrijven het aan mij toevertrouwen",
+      lede: "De woorden van mensen met wie ik heb gewerkt.",
+    },
+    faqTitle: "Vragen die ik als eerste hoor",
+    tiersBlock: {
+      title: "Drie manieren om te beginnen",
+      intro: "Elke variant heeft een vaste prijs per resultaat.",
+      serviceName: "forward-deployed engineering",
+      note: "Elk resultaat krijgt een prijs voordat ik het bouw. Standaard stack: Angular, TypeScript, .NET, Node.js, SQL en Azure, met de API's van Claude en OpenAI. Of die van jou.",
+      otherLabel: "Vertel me wat je nodig hebt",
+    },
+  },
+});
+
+const { title, description, tiers } = copy;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "Forward-deployed engineering",
-  serviceType: "End-to-end software delivery and AI integration",
+  serviceType: copy.serviceType,
   description,
+  inLanguage: locale,
   url: new URL(service.href, Astro.site).toString(),
   provider: {
     "@type": "Organization",
@@ -120,15 +559,14 @@ const jsonLd = {
     email: COMPANY.email,
     telephone: COMPANY.phone,
   },
-  areaServed: "Europe",
-  audience: [
-    { "@type": "Audience", audienceType: "Enterprise teams" },
-    { "@type": "Audience", audienceType: "Scale-ups" },
-    { "@type": "Audience", audienceType: "Startups" },
-  ],
+  areaServed: copy.areaServed,
+  audience: copy.audiences.map((audienceType) => ({
+    "@type": "Audience",
+    audienceType,
+  })),
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: "Engagement models",
+    name: copy.catalogName,
     itemListElement: tiers.map((tier) => ({
       "@type": "Offer",
       name: tier.name,
@@ -142,88 +580,38 @@ const jsonLd = {
   title={title}
   description={description}
   jsonLd={jsonLd}
-  breadcrumbs={[{ name: "Forward-deployed engineering", path: service.href }]}
+  breadcrumbs={[{ name: copy.breadcrumb, path: service.href }]}
   compactFooter
 >
   {/* 1. The promise */}
   <HeroShell
-    eyebrow="Forward-deployed engineering"
+    eyebrow={copy.hero.eyebrow}
     ctaLabel={service.cta}
     subject={service.subject}
-    note="Fixed price per outcome. No obligation."
+    note={copy.hero.note}
   >
     <FdeRoute />
     <Fragment slot="title">
-      One senior engineer. Idea to <em>production.</em>
+      {copy.hero.titleStart}<em>{copy.hero.titleEm}</em>
     </Fragment>
   </HeroShell>
 
   {/* 2. The challenge */}
   <EvidenceBand
-    title="What the numbers say about AI"
-    intro="I break the cycle of failed AI initiatives."
-    stats={[
-      {
-        value: "95%",
-        label: "of enterprise AI pilots return nothing measurable.",
-        source: "MIT NANDA, The GenAI Divide: State of AI in Business 2025",
-      },
-      {
-        value: "88%",
-        label: "of AI proofs of concept never reach production.",
-        source: "IDC, 2025",
-      },
-      {
-        value: "2×",
-        label: "as many reach production when built with an outside partner.",
-        source: "MIT NANDA, The GenAI Divide: State of AI in Business 2025",
-      },
-    ]}
-    meaning="The demo is the easy part. The last mile needs an owner."
+    title={copy.evidence.title}
+    intro={copy.evidence.intro}
+    stats={copy.evidence.stats}
+    meaning={copy.evidence.meaning}
   >
     <ProofQuote slot="proof" snippet="ferdiFullStack" />
   </EvidenceBand>
 
   <SymptomCheck
-    title="Twelve signs your company is behind on AI automation"
-    intro="Untick what you can honestly rule out. What is left is your score."
-    items={[
-      "Someone retypes data from PDFs, emails or one system into another every week.",
-      "Customer questions with a standard answer still wait for a person to type it.",
-      "Reports are assembled by hand in a spreadsheet before every management meeting.",
-      "AI in your company means a few people with a chat subscription and no shared way of working.",
-      "There is an AI policy, or a plan to write one, but no model running inside a business process.",
-      "Documents are read, classified and routed by people, one at a time.",
-      "Your developers type every line themselves; coding agents are not set up on your repositories.",
-      "Nobody can name a process where a model does the first draft and a person checks it.",
-      "An AI pilot impressed everyone last year and is used by no one today.",
-      "Approvals wait in one inbox, and when that person is on holiday they wait longer.",
-      "The data a model would need lives in four systems, and nobody owns getting it together.",
-      "A competitor, supplier or customer has mentioned what they automated, and you have no answer yet.",
-    ]}
-    verdicts={[
-      {
-        min: 0,
-        title: "Ahead of the pack.",
-        copy: "Models already do real work in your company. I add the next outcome, not the first.",
-      },
-      {
-        min: 2,
-        title: "Typical.",
-        copy: "A subscription here, a pilot there, the real work still by hand. Every tick is a step a model could draft tomorrow.",
-      },
-      {
-        min: 5,
-        title: "Falling behind.",
-        copy: "The hours behind these ticks usually add up to a few salaries a year. A two-week discovery puts that number on paper.",
-      },
-      {
-        min: 8,
-        title: "The gap is growing.",
-        copy: "Others automated these steps a year ago. Another pilot will not close the gap. Shipping to production will.",
-      },
-    ]}
-    ctaLabel="Talk about your score"
+    title={copy.symptoms.title}
+    intro={copy.symptoms.intro}
+    items={copy.symptoms.items}
+    verdicts={copy.symptoms.verdicts}
+    ctaLabel={copy.symptoms.ctaLabel}
     subject={service.subject}
     preChecked
   />
@@ -231,117 +619,35 @@ const jsonLd = {
   {/* 3. What we do */}
   <Insights
     id="what-we-do"
-    title="One engineer owns discovery to deployment"
-    intro="One owner, accountable until it is live, with AI where it earns its place."
-    items={[
-      {
-        figure: "discovery",
-        title: "Discover what saves the most.",
-        copy: "I sit with the people who do the work and rank what software and AI would save.",
-      },
-      {
-        figure: "last-mile",
-        title: "Build the last mile.",
-        copy: "The ERP, the data, the identity provider, the pipeline. In your repositories.",
-      },
-      {
-        figure: "feature",
-        title: "Integrate AI where it earns its place.",
-        copy: "One workflow step, a model, guardrails, and a person checking the output.",
-      },
-      {
-        figure: "owner",
-        title: "Deploy it, and own it until it runs.",
-        copy: "One accountable owner in production. That is why I price per outcome.",
-      },
-    ]}
+    title={copy.insights.title}
+    intro={copy.insights.intro}
+    items={copy.insights.items}
   />
 
   {/* 4. What you gain */}
   <Outcomes
     tone="light"
-    title="What changes for your company"
-    stat={{
-      value: "2×",
-      label: "as many initiatives reach production with an outside partner.",
-      source: "MIT NANDA, 2025",
-    }}
-    outcomes={[
-      {
-        title: "Software and AI live in production",
-        detail: "Wired into your systems, your data and your Monday morning.",
-      },
-      {
-        title: "One owner instead of a team to align",
-        detail: "Coding agents do the typing. One senior engineer owns the outcome.",
-      },
-      {
-        title: "A fixed price per outcome",
-        detail: "Agreed before I build. The number does not change.",
-      },
-      {
-        title: "Everything in your repositories",
-        detail: "Code, pipelines and decisions are yours from the first commit.",
-      },
-      {
-        title: "A team that keeps the pace",
-        detail: "Your developers get a working session, not just a document.",
-      },
-    ]}
+    title={copy.outcomes.title}
+    stat={copy.outcomes.stat}
+    outcomes={copy.outcomes.items}
   />
 
   {/* 5. How we do it */}
   <ProcessSteps
     surface="dark"
-    title="How an engagement runs"
-    intro="Fixed steps. Short loops. No long silences."
-    deliverablesTitle="What you can count on"
-    deliverables={[
-      "A scoped plan and a fixed price before you commit",
-      "Everything in your repositories and accounts from day one",
-      "Working software to click through every two weeks",
-      "The person you talk to is the person who builds",
-    ]}
-    steps={[
-      {
-        title: "Discovery",
-        when: "Week 1–2",
-        copy: "I sit with the people who do the work. It ends in a ranked list of what saves the most.",
-      },
-      {
-        title: "Scope and commit",
-        when: "End of week 2",
-        copy: "The top of the list gets a fixed price and a timeline. You decide.",
-      },
-      {
-        title: "Foundation",
-        when: "Week 3",
-        copy: "Data model, integrations and pipeline, fitted to your landscape. Security is in the room from the start.",
-      },
-      {
-        title: "Build in short cycles",
-        when: "Every 2 weeks",
-        copy: "Working software, reviewed with the people who will use it. Every demo is a release candidate.",
-      },
-      {
-        title: "AI integration",
-        when: "Where it earns its place",
-        copy: "A model takes over one workflow step, with guardrails and a person checking. If it does not earn its place, I say so.",
-      },
-      {
-        title: "Ship and hand over",
-        when: "Per outcome",
-        copy: "Live, monitored and documented. Then I take the next outcome, or leave it all in your hands.",
-      },
-    ]}
+    title={copy.process.title}
+    intro={copy.process.intro}
+    deliverablesTitle={copy.process.deliverablesTitle}
+    deliverables={copy.process.deliverables}
+    steps={copy.process.steps}
     ctaLabel={service.cta}
     subject={service.subject}
   />
 
   {/* 6. Why us + proof */}
   <ProofRow
-    title="Why companies trust me with it"
-    lede="The words of people who had me inside their team."
+    title={copy.proof.title}
+    lede={copy.proof.lede}
     snippets={["ferdiBeyondScope", "peterMentoring", "nicoTeam"]}
     service="forward-deployed-engineering"
   />
@@ -349,23 +655,23 @@ const jsonLd = {
   <SeeItWorking />
 
   {/* 7. Who we are */}
-  <Founder stage="hall" note={CAPACITY_STATEMENT} tone="dark" />
+  <Founder stage="hall" note={capacityStatement(locale)} tone="dark" />
 
   {/* 8. Take the leap */}
   <Faq
-    title="Questions I hear first"
-    items={FAQS["forward-deployed-engineering"]}
+    title={copy.faqTitle}
+    items={faqs(locale)["forward-deployed-engineering"]}
   />
 
   <Tiers
     tone="dark"
-    title="Three ways to start"
-    intro="Every tier is a fixed price per outcome."
-    serviceName="forward-deployed engineering"
+    title={copy.tiersBlock.title}
+    intro={copy.tiersBlock.intro}
+    serviceName={copy.tiersBlock.serviceName}
     subject={service.subject}
     tiers={tiers}
-    note="Each outcome is priced before I build it. Default stack: Angular, TypeScript, .NET, Node.js, SQL and Azure, with the Claude and OpenAI APIs. Or yours."
-    otherLabel="Tell me what you need"
+    note={copy.tiersBlock.note}
+    otherLabel={copy.tiersBlock.otherLabel}
   />
 
   <ContactDialog />

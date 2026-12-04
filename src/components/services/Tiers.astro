@@ -9,6 +9,8 @@
  * Each button preselects the contact form subject and drops a one-line
  * message naming the tier, so the enquiry arrives with context.
  */
+import { useLocale } from "../../i18n";
+
 interface Tier {
   name: string;
   /** Under the name: one short line on who this is the right choice for. */
@@ -53,6 +55,20 @@ const {
   otherLabel,
   tone = "light",
 } = Astro.props;
+
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    message: (tier: string) => `I am interested in the ${tier} tier of the ${serviceName}.`,
+    ask: (tier: string) => `Ask about ${tier}`,
+    other: "Something else in mind?",
+  },
+  nl: {
+    message: (tier: string) => `Ik heb interesse in de variant ${tier} van ${serviceName}.`,
+    ask: (tier: string) => `Vraag naar ${tier}`,
+    other: "Iets anders in gedachten?",
+  },
+});
 ---
 
 <section
@@ -96,9 +112,9 @@ const {
               href="#contactForm"
               class="tier__cta"
               data-subject={subject}
-              data-message={`I am interested in the ${tier.name} tier of the ${serviceName}.`}
+              data-message={copy.message(tier.name)}
             >
-              Ask about {tier.name}
+              {copy.ask(tier.name)}
             </a>
           </li>
         ))
@@ -109,7 +125,7 @@ const {
     {
       otherLabel && (
         <p class="tiers__other">
-          Something else in mind?
+          {copy.other}
           <a href="#contactForm" data-subject={subject}>
             {otherLabel}
           </a>

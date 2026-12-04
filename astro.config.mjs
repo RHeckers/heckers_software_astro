@@ -56,6 +56,8 @@ export default defineConfig({
     sitemap({
       // Legal pages carry no search value; keep them out of the sitemap.
       filter: (page) => !page.includes("/legal/"),
+      // Each page lists its version in the other language.
+      i18n: { defaultLocale: "en", locales: { en: "en", nl: "nl" } },
       serialize(item) {
         const date = lastmod.get(item.url);
         return date ? { ...item, lastmod: date } : item;

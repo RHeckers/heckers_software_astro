@@ -22,7 +22,13 @@
  * offscreen canvas. Pauses off screen and in hidden tabs, and draws the
  * finished route as a still for visitors who prefer reduced motion.
  */
-const STAGES = ["Discovery", "Development", "AI integration", "Deployment", "Production"];
+import { useLocale } from "../../../i18n";
+
+const { t } = useLocale(Astro);
+const STAGES = t({
+  en: ["Discovery", "Development", "AI integration", "Deployment", "Production"],
+  nl: ["Discovery", "Ontwikkeling", "AI-integratie", "Deployment", "Productie"],
+});
 ---
 
 <div class="route" data-fde-route aria-hidden="true">

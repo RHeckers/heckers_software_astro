@@ -1,7 +1,15 @@
 ---
 import ThemeToggle from "./ThemeToggle.astro";
-import { SERVICES } from "../lib/services";
+import { services } from "../lib/services";
 import { getCaseStudies } from "../lib/case-studies";
+import {
+  LOCALES,
+  LOCALE_LABELS,
+  LOCALE_NAMES,
+  isTranslated,
+  localePath,
+  useLocale,
+} from "../i18n";
 
 interface Props {
   /** Show the light/dark switch. Set by PageLayout on themed pages. */
@@ -13,27 +21,75 @@ const { themeToggle = false } = Astro.props;
 /* The case studies page only exists when there is one a visitor may see
    (drafts count in development only), so the link follows the same rule. */
 const hasCaseStudies = (await getCaseStudies()).length > 0;
+
+const { locale, t, href } = useLocale(Astro);
+const copy = t({
+  en: {
+    nav: "Main Navigation",
+    open: "Open menu",
+    close: "Close menu",
+    caseStudies: "Case studies",
+    about: "About",
+    language: "Language",
+  },
+  nl: {
+    nav: "Hoofdnavigatie",
+    open: "Menu openen",
+    close: "Menu sluiten",
+    caseStudies: "Cases",
+    about: "Over mij",
+    language: "Taal",
+  },
+});
+
+/* The other languages of this page. A page that exists in English only
+   (the blog, the legal pages) links to the home page in that language. */
+const here = Astro.url.pathname;
+const languages = LOCALES.map((code) => ({
+  code,
+  label: LOCALE_LABELS[code],
+  name: LOCALE_NAMES[code],
+  current: code === locale,
+  href: localePath(isTranslated(here) ? here : "/", code),
+}));
 ---
 
-<nav class="nav" aria-label="Main Navigation">
+<nav class="nav" aria-label={copy.nav}>
   <div id="pill" class="pill">
-    <a class="brand" href="/">HECKERS SOFTWARE</a>
+    <a class="brand" href={href("/")}>HECKERS SOFTWARE</a>
     <div class="pill__actions">
       {themeToggle && <ThemeToggle />}
+      {
+        languages
+          .filter((language) => !language.current)
+          .map((language) => (
+            <a
+              class="lang"
+              href={language.href}
+              hreflang={language.code}
+              lang={language.code}
+              aria-label={language.name}
+              title={language.name}
+             
+            >
+              {language.label}
+            </a>
+          ))
+      }
       <button
         type="button"
         class="hamburger"
-        aria-label="Open menu"
+        aria-label={copy.open}
         aria-expanded="false"
         aria-controls="main-menu">☰</button
       >
     </div>
-    <button type="button" class="close" aria-label="Close menu">×</button>
+    <button type="button" class="close" aria-label={copy.close}>×</button>
     <div class="menu" id="main-menu">
       <ul>
-        <li><a href="/">Home</a></li>
+        <li><a href={href("/")}>Home</a></li>
         {
-          SERVICES.map((service) => (
+          services(locale).map((service) => (
             <li>
               <a href={service.href}>{service.navLabel}</a>
             </li>
@@ -42,14 +98,27 @@ const hasCaseStudies = (await getCaseStudies()).length > 0;
         {
           hasCaseStudies && (
             <li>
-              <a href="/case-studies/">Case studies</a>
+              <a href={href("/case-studies/")}>{copy.caseStudies}</a>
             </li>
           )
         }
         <li><a href="/blog/">Blog</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="/#contactForm" data-contact-link>Contact</a></li>
+        <li><a href={href("/about/")}>{copy.about}</a></li>
+        <li><a href={href("/#contactForm")} data-contact-link>Contact</a></li>
       </ul>
+      <p class="menu__languages" aria-label={copy.language}>
+        {
+          languages.map((language) =>
+            language.current ? (
+              <span aria-current="true">{language.name}</span>
+            ) : (
+              <a href={language.href} hreflang={language.code} lang={language.code}>
+                {language.name}
+              </a>
+            ),
+          )
+        }
+      </p>
     </div>
   </div>
 </nav>
@@ -214,6 +283,49 @@ const hasCaseStudies = (await getCaseStudies()).length > 0;
   .pill.open .brand,
   .pill.open .pill__actions {
     display: none;
+  }
+
+  /* The other language, as a small code next to the hamburger. */
+  .lang {
+    font-family: synonym, sans-serif;
+    font-size: var(--font-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 200ms ease;
+  }
+
+  .lang:hover,
+  .lang:focus-visible {
+    opacity: 1;
+  }
+
+  /* Both languages by name, under the links of the open menu. */
+  .menu {
+    flex-direction: column;
+    gap: clamp(1.25rem, 4vw, 2rem);
+  }
+
+  .menu__languages {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    font-family: synonym, sans-serif;
+    font-size: var(--font-md, 1rem);
+  }
+
+  .menu__languages a {
+    cursor: pointer;
+    opacity: 0.7;
+  }
+
+  .menu__languages a:hover {
+    opacity: 1;
+  }
+
+  .menu__languages [aria-current] {
+    border-bottom: 2px solid var(--color-accent);
   }
 
   .menu ul {

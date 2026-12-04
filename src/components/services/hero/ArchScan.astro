@@ -24,10 +24,34 @@
  * dozen strokes. Pauses off screen and in hidden tabs, and draws the
  * ordered graph as a still for visitors who prefer reduced motion.
  */
+import { useLocale } from "../../../i18n";
+
+/* Layer names as they are written in an Nx workspace, in every language. */
 const TIERS = ["Apps", "Features", "Domain", "Shared"];
+
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    reading: "Reading your codebase",
+    one: "circular dependency",
+    many: "circular dependencies",
+  },
+  nl: {
+    reading: "Ik lees je codebase",
+    one: "circulaire dependency",
+    many: "circulaire dependencies",
+  },
+});
 ---
 
-<div class="scan" data-arch-scan aria-hidden="true">
+<div
+  class="scan"
+  data-arch-scan
+  data-reading={copy.reading}
+  data-one={copy.one}
+  data-many={copy.many}
+  aria-hidden="true"
+>
   <canvas class="scan__canvas"></canvas>
   {TIERS.map((tier) => <span class="scan__tier">{tier}</span>)}
   <span class="scan__count"></span>
@@ -71,6 +95,10 @@ const TIERS = ["Apps", "Features", "Domain", "Shared"];
     const tierLabels = Array.from(root.querySelectorAll<HTMLElement>(".scan__tier"));
     const countLabel = root.querySelector<HTMLElement>(".scan__count");
     const cta = hero.querySelector<HTMLElement>("[data-hero-cta]");
+    /* The wording of the count, in the language of the page. */
+    const READING = root.dataset.reading ?? "Reading your codebase";
+    const ONE = root.dataset.one ?? "circular dependency";
+    const MANY = root.dataset.many ?? "circular dependencies";
 
     const hex = (name: string, fallback: string): RGB => {
       const v =
@@ -407,11 +435,11 @@ const TIERS = ["Apps", "Features", "Domain", "Shared"];
         tiersLit = lit;
         tierLabels.forEach((label) => label.classList.toggle("is-lit", lit));
       }
-      if (out < 1 || t < IDLE) setCount("Reading your codebase", false);
-      else if (found === 0) setCount("Reading your codebase", true);
+      if (out < 1 || t < IDLE) setCount(READING, false);
+      else if (found === 0) setCount(READING, true);
       else {
         const n = t >= FIX_START ? left : found;
-        setCount(`${n} circular ${n === 1 ? "dependency" : "dependencies"}`, true);
+        setCount(`${n} ${n === 1 ? ONE : MANY}`, true);
       }
     };
 

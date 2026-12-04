@@ -5,6 +5,8 @@
  * view) is the one way the site shows a process: the service pages, the
  * home page and the about page all use it.
  */
+import { useLocale } from "../../i18n";
+
 interface Step {
   title: string;
   when: string;
@@ -37,6 +39,20 @@ const {
   subject,
   surface = "light",
 } = Astro.props;
+
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    note: "No obligation. A short call to see whether I am the right fit.",
+    plan: "Step by step",
+    optional: "optional",
+  },
+  nl: {
+    note: "Vrijblijvend. Een kort gesprek om te zien of ik bij je pas.",
+    plan: "Stap voor stap",
+    optional: "optioneel",
+  },
+});
 ---
 
 <section class:list={["process", `process--${surface}`]} id={id} aria-labelledby={`${id}-heading`}>
@@ -67,12 +83,12 @@ const {
           {ctaLabel}
         </a>
         <p class="process__note">
-          No obligation. A short call to see whether I am the right fit.
+          {copy.note}
         </p>
       </div>
     </div>
 
-    <aside class="plan" aria-label="Step by step">
+    <aside class="plan" aria-label={copy.plan}>
       <ol class="phases">
         {
           steps.map((step, index) => (
@@ -84,7 +100,7 @@ const {
                 <div class="phase__row">
                   <h4 class="phase__title">
                     {step.title}
-                    {step.optional && <em class="phase__optional">optional</em>}
+                    {step.optional && <em class="phase__optional">{copy.optional}</em>}
                   </h4>
                   <span class="phase__when">{step.when}</span>
                 </div>

@@ -8,13 +8,34 @@ import { Image } from "astro:assets";
 import stage from "../../assets/workshop/ng-poland-2024.jpg";
 import zurich from "../../assets/workshop/angular-zurich.png";
 import talk from "../../assets/workshop/talk_2.png";
+import { useLocale } from "../../i18n";
+
+const { t } = useLocale(Astro);
+const copy = t({
+  en: {
+    label: "Workshops and talks given by Heckers Software",
+    stage: "Roberto Heckers on stage at ngPoland",
+    zurich: "Workshop at Angular Zurich",
+    talk: "A hands-on workshop session",
+    caption:
+      "Conference rooms and company rooms: ngPoland, Angular Zurich, and enterprise teams on their own code.",
+  },
+  nl: {
+    label: "Workshops en talks gegeven door Heckers Software",
+    stage: "Roberto Heckers op het podium bij ngPoland",
+    zurich: "Workshop bij Angular Zurich",
+    talk: "Een hands-on workshopsessie",
+    caption:
+      "Conferentiezalen en bedrijfsruimtes: ngPoland, Angular Zurich en enterprise teams op hun eigen code.",
+  },
+});
 ---
 
-<figure class="photos" aria-label="Workshops and talks given by Heckers Software">
+<figure class="photos" aria-label={copy.label}>
   <div class="photos__stack">
     <Image
       src={stage}
-      alt="Roberto Heckers on stage at ngPoland"
+      alt={copy.stage}
       widths={[360, 480, 720]}
       sizes="(min-width: 900px) 340px, 62vw"
       loading="eager"
@@ -22,7 +43,7 @@ import talk from "../../assets/workshop/talk_2.png";
     />
     <Image
       src={zurich}
-      alt="Workshop at Angular Zurich"
+      alt={copy.zurich}
       widths={[360, 480, 600]}
       sizes="(min-width: 900px) 340px, 62vw"
       loading="lazy"
@@ -30,7 +51,7 @@ import talk from "../../assets/workshop/talk_2.png";
     />
     <Image
       src={talk}
-      alt="A hands-on workshop session"
+      alt={copy.talk}
       widths={[280, 400, 520]}
       sizes="(min-width: 900px) 260px, 48vw"
       loading="lazy"
@@ -38,8 +59,7 @@ import talk from "../../assets/workshop/talk_2.png";
     />
   </div>
   <figcaption class="photos__caption">
-    Conference rooms and company rooms: ngPoland, Angular Zurich, and
-    enterprise teams on their own code.
+    {copy.caption}
   </figcaption>
 </figure>
 

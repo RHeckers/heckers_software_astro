@@ -9,7 +9,8 @@
  * trail of the answers given. Without JavaScript the first question shows
  * with a link to the catalogue underneath.
  */
-import { WORKSHOPS, type WorkshopId } from "../../lib/workshops";
+import { useLocale } from "../../i18n";
+import { workshops, type WorkshopId } from "../../lib/workshops";
 
 interface Option {
   label: string;
@@ -41,89 +42,167 @@ interface Props {
 
 const { id = "finder", title, intro, subject } = Astro.props;
 
+const { locale, t } = useLocale(Astro);
+const WORKSHOPS = workshops(locale);
+
+const copy = t({
+  en: {
+    trail: "Your answers so far",
+    startWith: "Start with",
+    secondDay: "On a second day:",
+    interested: (workshop: string) => `I am interested in the ${workshop} workshop.`,
+    book: "Book this workshop",
+    programme: "Read the full programme",
+    back: "Back",
+    restart: "Start over",
+    noscript: "This needs JavaScript.",
+    seeAll: "See all workshops",
+    instead: " instead.",
+  },
+  nl: {
+    trail: "Je antwoorden tot nu toe",
+    startWith: "Begin met",
+    secondDay: "Op een tweede dag:",
+    interested: (workshop: string) =>
+      `Ik heb interesse in de workshop ${workshop}.`,
+    book: "Boek deze workshop",
+    programme: "Lees het volledige programma",
+    back: "Terug",
+    restart: "Opnieuw beginnen",
+    noscript: "Hiervoor is JavaScript nodig.",
+    seeAll: "Bekijk dan alle workshops",
+    instead: ".",
+  },
+});
+
+/* The questions, answers and reasons are written in English below; the
+   Dutch wording of each one is looked up here. A sentence without a
+   translation fails the build instead of showing up in English. */
+const DUTCH: Record<string, string> = {
+  "If you could fix one thing tomorrow, what would it be?": "Als je morgen één ding kon oplossen, wat zou dat zijn?",
+  "How much a developer gets done in a day": "Hoeveel een developer op een dag gedaan krijgt",
+  "What the product can do for its users": "Wat het product voor zijn gebruikers kan doen",
+  "How long a change takes to reach production": "Hoe lang een wijziging erover doet om in productie te komen",
+  "How consistent the codebase is": "Hoe consistent de codebase is",
+  "Where does a developer's day go?": "Waar gaat de dag van een developer aan op?",
+  "Writing, testing and reviewing code by hand": "Code met de hand schrijven, testen en reviewen",
+  "Waiting for builds, tests and CI": "Wachten op builds, tests en CI",
+  "Working out how the code is structured before touching it": "Uitzoeken hoe de code in elkaar zit voordat je iets aanraakt",
+  "What are users asking for?": "Waar vragen gebruikers om?",
+  "Answers from their data, without a new report each time": "Antwoorden uit hun data, zonder elke keer een nieuw rapport",
+  "An assistant or a chat inside the application": "Een assistent of een chat in de applicatie",
+  "Fewer clicks: a routine task done from one request": "Minder klikken: een routinetaak gedaan met één verzoek",
+  "And how is the front end today?": "En hoe staat de front-end er nu voor?",
+  "Modern Angular: signals, standalone, a component library we trust": "Modern Angular: signals, standalone, een componentenbibliotheek waar we op vertrouwen",
+  "Behind on versions, or every part is built differently": "Achter met versies, of elk onderdeel is anders gebouwd",
+  "What is the slow part?": "Wat is het trage deel?",
+  "Every change builds and tests the whole workspace": "Elke wijziging bouwt en test de hele workspace",
+  "Changes break things in places that should be unrelated": "Wijzigingen maken dingen stuk op plekken die er niets mee te maken zouden moeten hebben",
+  "Tests, upgrades and documentation keep getting postponed": "Tests, upgrades en documentatie worden steeds uitgesteld",
+  "Where does it show first?": "Waar merk je het als eerste?",
+  "Two developers would build the same feature two different ways": "Twee developers zouden dezelfde feature op twee manieren bouwen",
+  "Pull requests written with AI look nothing like the rest": "Pull requests die met AI zijn geschreven lijken niet op de rest",
+  "Apps and libraries import each other freely": "Apps en libraries importeren elkaar zonder regels",
+  "The bottleneck is the typing, testing and reviewing itself. That is exactly the work coding agents take over once they are set up on your codebase.": "De bottleneck is het typen, testen en reviewen zelf. Dat is precies het werk dat coding agents overnemen zodra ze op je codebase zijn ingericht.",
+  "Postponed tests, upgrades and documentation are the first jobs to hand to agents: routine, well defined, and nobody misses doing them by hand.": "Uitgestelde tests, upgrades en documentatie zijn de eerste klussen om aan agents over te dragen: routine, goed afgebakend, en niemand mist het om ze met de hand te doen.",
+  "Agents copy whatever they find in the codebase. Shared instructions committed to the repository make AI-written code look like yours.": "Agents nemen over wat ze in de codebase vinden. Gedeelde instructies in de repository zorgen dat code die door AI is geschreven eruitziet als die van jullie.",
+  "Your front end is ready for it. One day on dashboards, chats that answer with components and multi-step tasks gives you the first AI feature inside your own application.": "Je front-end is er klaar voor. Eén dag over dashboards, chats die antwoorden met componenten en taken van meerdere stappen levert de eerste AI-feature in je eigen applicatie op.",
+  "The AI features will land on whatever structure you have. A day on architecture first makes the day on AI-driven front ends stick.": "De AI-features komen terecht op de structuur die je hebt. Eerst een dag over architectuur zorgt dat de dag over AI-gedreven front-ends blijft hangen.",
+  "CI that runs everything is a workspace without boundaries. Affected commands, caching and Nx Cloud only pay off once the structure lets them.": "CI die alles draait is een workspace zonder grenzen. Affected commands, caching en Nx Cloud leveren pas iets op als de structuur dat toelaat.",
+  "Unrelated things break together because nothing stops them from importing each other. Module boundaries the build enforces are the fix, set up on your own workspace.": "Dingen die niets met elkaar te maken hebben gaan samen stuk omdat niets ze tegenhoudt elkaar te importeren. Module boundaries die de build afdwingt lossen dat op, ingericht op je eigen workspace.",
+  "Two ways of building the same feature means the rules live in people's heads, not in the repository. This workshop ends with them written down and enforced.": "Twee manieren om dezelfde feature te bouwen betekent dat de regels in hoofden zitten en niet in de repository. Deze workshop eindigt met regels die zijn vastgelegd en worden afgedwongen."
+};
+
+function tr(english: string): string {
+  if (locale === "en") return english;
+  const dutch = DUTCH[english];
+  if (!dutch) throw new Error(`Workshop finder: no Dutch text for "${english}"`);
+  return dutch;
+}
+
 const questions: Question[] = [
   {
     id: "start",
-    question: "If you could fix one thing tomorrow, what would it be?",
+    question: tr("If you could fix one thing tomorrow, what would it be?"),
     options: [
-      { label: "How much a developer gets done in a day", next: "speed" },
-      { label: "What the product can do for its users", next: "product" },
-      { label: "How long a change takes to reach production", next: "pipeline" },
-      { label: "How consistent the codebase is", next: "consistency" },
+      { label: tr("How much a developer gets done in a day"), next: "speed" },
+      { label: tr("What the product can do for its users"), next: "product" },
+      { label: tr("How long a change takes to reach production"), next: "pipeline" },
+      { label: tr("How consistent the codebase is"), next: "consistency" },
     ],
   },
   {
     id: "speed",
-    question: "Where does a developer's day go?",
+    question: tr("Where does a developer's day go?"),
     options: [
-      { label: "Writing, testing and reviewing code by hand", next: "r-ai" },
-      { label: "Waiting for builds, tests and CI", next: "r-nx" },
+      { label: tr("Writing, testing and reviewing code by hand"), next: "r-ai" },
+      { label: tr("Waiting for builds, tests and CI"), next: "r-nx" },
       {
-        label: "Working out how the code is structured before touching it",
+        label: tr("Working out how the code is structured before touching it"),
         next: "r-angular",
       },
     ],
   },
   {
     id: "product",
-    question: "What are users asking for?",
+    question: tr("What are users asking for?"),
     options: [
       {
-        label: "Answers from their data, without a new report each time",
+        label: tr("Answers from their data, without a new report each time"),
         next: "ready",
       },
-      { label: "An assistant or a chat inside the application", next: "ready" },
+      { label: tr("An assistant or a chat inside the application"), next: "ready" },
       {
-        label: "Fewer clicks: a routine task done from one request",
+        label: tr("Fewer clicks: a routine task done from one request"),
         next: "ready",
       },
     ],
   },
   {
     id: "ready",
-    question: "And how is the front end today?",
+    question: tr("And how is the front end today?"),
     options: [
       {
-        label: "Modern Angular: signals, standalone, a component library we trust",
+        label: tr("Modern Angular: signals, standalone, a component library we trust"),
         next: "r-ai-frontend",
       },
       {
-        label: "Behind on versions, or every part is built differently",
+        label: tr("Behind on versions, or every part is built differently"),
         next: "r-angular-first",
       },
     ],
   },
   {
     id: "pipeline",
-    question: "What is the slow part?",
+    question: tr("What is the slow part?"),
     options: [
       {
-        label: "Every change builds and tests the whole workspace",
+        label: tr("Every change builds and tests the whole workspace"),
         next: "r-nx",
       },
       {
-        label: "Changes break things in places that should be unrelated",
+        label: tr("Changes break things in places that should be unrelated"),
         next: "r-nx-boundaries",
       },
       {
-        label: "Tests, upgrades and documentation keep getting postponed",
+        label: tr("Tests, upgrades and documentation keep getting postponed"),
         next: "r-ai-routine",
       },
     ],
   },
   {
     id: "consistency",
-    question: "Where does it show first?",
+    question: tr("Where does it show first?"),
     options: [
       {
-        label: "Two developers would build the same feature two different ways",
+        label: tr("Two developers would build the same feature two different ways"),
         next: "r-angular",
       },
       {
-        label: "Pull requests written with AI look nothing like the rest",
+        label: tr("Pull requests written with AI look nothing like the rest"),
         next: "r-ai-rules",
       },
-      { label: "Apps and libraries import each other freely", next: "r-nx-boundaries" },
+      { label: tr("Apps and libraries import each other freely"), next: "r-nx-boundaries" },
     ],
   },
 ];
@@ -133,56 +212,56 @@ const results: Result[] = [
     id: "r-ai",
     workshop: "ai",
     reason:
-      "The bottleneck is the typing, testing and reviewing itself. That is exactly the work coding agents take over once they are set up on your codebase.",
+      tr("The bottleneck is the typing, testing and reviewing itself. That is exactly the work coding agents take over once they are set up on your codebase."),
     pair: "enterprise-angular",
   },
   {
     id: "r-ai-routine",
     workshop: "ai",
     reason:
-      "Postponed tests, upgrades and documentation are the first jobs to hand to agents: routine, well defined, and nobody misses doing them by hand.",
+      tr("Postponed tests, upgrades and documentation are the first jobs to hand to agents: routine, well defined, and nobody misses doing them by hand."),
     pair: "nx-monorepo",
   },
   {
     id: "r-ai-rules",
     workshop: "ai",
     reason:
-      "Agents copy whatever they find in the codebase. Shared instructions committed to the repository make AI-written code look like yours.",
+      tr("Agents copy whatever they find in the codebase. Shared instructions committed to the repository make AI-written code look like yours."),
     pair: "enterprise-angular",
   },
   {
     id: "r-ai-frontend",
     workshop: "ai-frontend",
     reason:
-      "Your front end is ready for it. One day on dashboards, chats that answer with components and multi-step tasks gives you the first AI feature inside your own application.",
+      tr("Your front end is ready for it. One day on dashboards, chats that answer with components and multi-step tasks gives you the first AI feature inside your own application."),
     pair: "ai",
   },
   {
     id: "r-angular-first",
     workshop: "enterprise-angular",
     reason:
-      "The AI features will land on whatever structure you have. A day on architecture first makes the day on AI-driven front ends stick.",
+      tr("The AI features will land on whatever structure you have. A day on architecture first makes the day on AI-driven front ends stick."),
     pair: "ai-frontend",
   },
   {
     id: "r-nx",
     workshop: "nx-monorepo",
     reason:
-      "CI that runs everything is a workspace without boundaries. Affected commands, caching and Nx Cloud only pay off once the structure lets them.",
+      tr("CI that runs everything is a workspace without boundaries. Affected commands, caching and Nx Cloud only pay off once the structure lets them."),
     pair: "enterprise-angular",
   },
   {
     id: "r-nx-boundaries",
     workshop: "nx-monorepo",
     reason:
-      "Unrelated things break together because nothing stops them from importing each other. Module boundaries the build enforces are the fix, set up on your own workspace.",
+      tr("Unrelated things break together because nothing stops them from importing each other. Module boundaries the build enforces are the fix, set up on your own workspace."),
     pair: "enterprise-angular",
   },
   {
     id: "r-angular",
     workshop: "enterprise-angular",
     reason:
-      "Two ways of building the same feature means the rules live in people's heads, not in the repository. This workshop ends with them written down and enforced.",
+      tr("Two ways of building the same feature means the rules live in people's heads, not in the repository. This workshop ends with them written down and enforced."),
     pair: "nx-monorepo",
   },
 ];
@@ -212,7 +291,7 @@ for (const question of questions) {
     </header>
 
     <div class="quiz" data-quiz>
-      <ol class="quiz__trail" data-trail aria-label="Your answers so far"></ol>
+      <ol class="quiz__trail" data-trail aria-label={copy.trail}></ol>
 
       {
         questions.map((question, index) => (
@@ -244,12 +323,12 @@ for (const question of questions) {
           const pair = byId(result.pair);
           return (
             <article class="quiz__step quiz__result" data-step={result.id} hidden>
-              <p class="quiz__result-label">Start with</p>
+              <p class="quiz__result-label">{copy.startWith}</p>
               <p class="quiz__result-tag">{workshop.tag}</p>
               <h3 class="quiz__result-title">{workshop.title}</h3>
               <p class="quiz__result-reason">{result.reason}</p>
               <p class="quiz__result-pair">
-                <span class="quiz__result-pair-label">On a second day:</span>
+                <span class="quiz__result-pair-label">{copy.secondDay}</span>
                 <a href={`#${pair.id}`}>{pair.title}</a>
               </p>
               <div class="quiz__result-actions">
@@ -257,12 +336,12 @@ for (const question of questions) {
                   class="quiz__cta"
                   href="#contactForm"
                   data-subject={subject}
-                  data-message={`I am interested in the ${workshop.title} workshop.`}
+                  data-message={copy.interested(workshop.title)}
                 >
-                  Book this workshop
+                  {copy.book}
                 </a>
                 <a class="quiz__link" href={`#${workshop.id}`}>
-                  Read the full programme
+                  {copy.programme}
                 </a>
               </div>
             </article>
@@ -272,16 +351,16 @@ for (const question of questions) {
 
       <div class="quiz__nav">
         <button type="button" class="quiz__back" data-back hidden>
-          Back
+          {copy.back}
         </button>
         <button type="button" class="quiz__restart" data-restart hidden>
-          Start over
+          {copy.restart}
         </button>
       </div>
 
       <noscript>
         <p class="quiz__noscript">
-          This needs JavaScript. <a href="#catalog">See all workshops</a> instead.
+          {copy.noscript} <a href="#catalog">{copy.seeAll}</a>{copy.instead}
         </p>
       </noscript>
     </div>

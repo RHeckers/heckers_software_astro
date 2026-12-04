@@ -20,17 +20,36 @@
  * still frame for visitors who prefer reduced motion. Colours come from the
  * palette variables, so the hero follows data-palette.
  */
+import { useLocale } from "../i18n";
+
+const { t } = useLocale(Astro);
+/* The headline is two parts: the opening, and the words that take the
+   accent. */
+const copy = t({
+  en: {
+    live: "Production",
+    lead: "Software that reaches",
+    accent: "production.",
+    cta: "Book a discovery call",
+  },
+  nl: {
+    live: "Productie",
+    lead: "Software die in",
+    accent: "productie komt.",
+    cta: "Boek een kennismakingsgesprek",
+  },
+});
 ---
 
 <section class="hero">
   <canvas class="hero-flow" aria-hidden="true"></canvas>
   <span class="hero-glow" aria-hidden="true"></span>
-  <span class="hero-live" aria-hidden="true">Production</span>
+  <span class="hero-live" aria-hidden="true">{copy.live}</span>
 
   <div class="hero-inner">
-    <h1>Software that reaches <em>production.</em></h1>
+    <h1>{copy.lead} <em>{copy.accent}</em></h1>
     <a href="#contactForm" class="hero-cta" data-subject="Development">
-      Book a discovery call
+      {copy.cta}
       <span class="hero-cta__arrow" aria-hidden="true">&rarr;</span>
     </a>
   </div>

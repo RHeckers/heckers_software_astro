@@ -18,29 +18,69 @@
  * at all. The choice is worked out from the date and the time, so it is
  * the same for every visitor and after every reload. Change the two
  * numbers below to offer more or fewer times.
+ *
+ * A call to action counts as a booking when its label starts with "Book"
+ * (English) or "Boek" (Dutch).
  */
+import { INTL_LOCALES, useLocale } from "../i18n";
+
+const { locale, t } = useLocale(Astro);
+const copy = t({
+  en: {
+    title: "Pick a time for a call",
+    hint: "30 minutes, by video. Times are Amsterdam time. I confirm by email.",
+    day: "Day",
+    time: "Time",
+    clear: "Clear",
+    sent: "Request sent. I confirm the time by email.",
+    /* Read by the script. */
+    script: {
+      optional: "Optional",
+      zone: "Amsterdam time",
+      message: "I would like to book a discovery call.\n\nWhat I want to talk about: ",
+      forCall: "For the call",
+    },
+  },
+  nl: {
+    title: "Kies een tijd voor een gesprek",
+    hint: "30 minuten, via video. Tijden zijn Amsterdamse tijd. Ik bevestig per e-mail.",
+    day: "Dag",
+    time: "Tijd",
+    clear: "Wissen",
+    sent: "Verzoek verstuurd. Ik bevestig de tijd per e-mail.",
+    script: {
+      optional: "Optioneel",
+      zone: "Amsterdamse tijd",
+      message: "Ik wil graag een kennismakingsgesprek boeken.\n\nWaar ik het over wil hebben: ",
+      forCall: "Voor het gesprek",
+    },
+  },
+});
 ---
 
-<details class="booking" id="booking">
+<details
+  class="booking"
+  id="booking"
+  data-copy={JSON.stringify(copy.script)}
+  data-intl={INTL_LOCALES[locale]}
+>
   <summary>
-    <span class="booking__summary-title">Pick a time for a call</span>
-    <span class="booking__summary-note" id="bookingChosen">Optional</span>
+    <span class="booking__summary-title">{copy.title}</span>
+    <span class="booking__summary-note" id="bookingChosen">{copy.script.optional}</span>
   </summary>
 
   <div class="booking__body">
-    <p class="booking__hint">
-      30 minutes, by video. Times are Amsterdam time. I confirm by email.
-    </p>
+    <p class="booking__hint">{copy.hint}</p>
 
-    <div class="booking__days" id="bookingDays" role="group" aria-label="Day">
+    <div class="booking__days" id="bookingDays" role="group" aria-label={copy.day}>
     </div>
 
-    <div class="booking__slots" id="bookingSlots" role="group" aria-label="Time" hidden>
+    <div class="booking__slots" id="bookingSlots" role="group" aria-label={copy.time} hidden>
     </div>
 
     <p class="booking__picked" id="bookingPicked" aria-live="polite" hidden>
       <span id="bookingPickedText"></span>
-      <button type="button" class="booking__clear" id="bookingClear">Clear</button>
+      <button type="button" class="booking__clear" id="bookingClear">{copy.clear}</button>
     </p>
   </div>
 
@@ -48,7 +88,7 @@
 </details>
 
 <p class="booking__sent" id="bookingSent" role="status" hidden>
-  Request sent. I confirm the time by email.
+  {copy.sent}
 </p>
 
 <script>
@@ -111,9 +151,24 @@
     const weekday = monday.getDay();
     monday.setDate(monday.getDate() + (weekday === 0 ? 1 : weekday === 6 ? 2 : 1 - weekday));
 
-    const dayName = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
-    const monthName = new Intl.DateTimeFormat("en-GB", { month: "short" });
-    const longDate = new Intl.DateTimeFormat("en-GB", {
+    /* Wording and date format in the language of the page, written into
+       the element by the server; English is the fallback. */
+    const text = {
+      optional: "Optional",
+      zone: "Amsterdam time",
+      message: "I would like to book a discovery call.\n\nWhat I want to talk about: ",
+      forCall: "For the call",
+    };
+    try {
+      Object.assign(text, JSON.parse(root.dataset.copy ?? "{}"));
+    } catch {
+      /* English it is */
+    }
+    const intl = root.dataset.intl || "en-GB";
+
+    const dayName = new Intl.DateTimeFormat(intl, { weekday: "short" });
+    const monthName = new Intl.DateTimeFormat(intl, { month: "short" });
+    const longDate = new Intl.DateTimeFormat(intl, {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -125,7 +180,7 @@
       input.value = `${day} ${slot}`;
       const [y, m, d] = day.split("-").map(Number);
       const label = `${longDate.format(new Date(y, m - 1, d))}, ${slot}`;
-      pickedText.textContent = `${label} (Amsterdam time)`;
+      pickedText.textContent = `${label} (${text.zone})`;
       chosenNote.textContent = label;
       pickedEl.hidden = false;
       if (sentEl) sentEl.hidden = true;
@@ -137,7 +192,7 @@
     const clear = () => {
       input.value = "";
       pickedEl.hidden = true;
-      chosenNote.textContent = "Optional";
+      chosenNote.textContent = text.optional;
       slotsEl.querySelectorAll<HTMLButtonElement>("button").forEach((button) => {
         button.setAttribute("aria-pressed", "false");
       });
@@ -198,7 +253,7 @@
 
     /* Booking a call: the picker opens, the message gets a first line
        when it is still empty, and the phone number becomes required. */
-    const MESSAGE = "I would like to book a discovery call.\n\nWhat I want to talk about: ";
+    const MESSAGE = text.message;
     const phone = document.getElementById("phone") as HTMLInputElement | null;
     const phoneLabel = document.querySelector<HTMLLabelElement>('label[for="phone"]');
     const message = document.getElementById("content") as HTMLTextAreaElement | null;
@@ -206,8 +261,9 @@
     const setPhoneRequired = (required: boolean) => {
       if (!phone) return;
       phone.required = required;
-      phone.placeholder = required ? "For the call" : "Optional";
-      if (phoneLabel) phoneLabel.textContent = required ? "Phone*" : "Phone";
+      phone.placeholder = required ? text.forCall : (phone.dataset.optional ?? text.optional);
+      const label = phoneLabel?.dataset.label ?? "Phone";
+      if (phoneLabel) phoneLabel.textContent = required ? `${label}*` : label;
     };
 
     const startBooking = () => {
@@ -224,7 +280,7 @@
     /* A "Book ..." call to action starts a booking, also when it leads
        here from another page. */
     const FLAG = "open-booking";
-    const isBooking = (link: HTMLAnchorElement) => /^\s*book\b/i.test(link.textContent ?? "");
+    const isBooking = (link: HTMLAnchorElement) => /^\s*(book|boek)\b/i.test(link.textContent ?? "");
     document
       .querySelectorAll<HTMLAnchorElement>('a[href$="#contactForm"]')
       .forEach((link) => {
