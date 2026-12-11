@@ -6,12 +6,27 @@ period: "Jan 2025 to Dec 2025"
 role: "Lead front-end platform engineer"
 summary: "I led the front-end platform team at Wit-Gele Kruis. Nx generators, simpler component APIs and shared abstractions raised productivity by 20% for more than 40 front-end developers, and a full Cypress run went from 90 minutes to 10."
 order: 1
-services: ["architecture-assessment", "workshops", "forward-deployed-engineering"]
-stack: ["Angular", "Nx", "NgRx", "Capacitor", "Electron", "Node.js", "SQLite", "Cypress", "Jest", "Storybook", "SonarQube", "GitLab CI/CD"]
+services:
+  ["architecture-assessment", "workshops", "forward-deployed-engineering"]
+stack:
+  [
+    "Angular",
+    "Nx",
+    "NgRx",
+    "Capacitor",
+    "Electron",
+    "Node.js",
+    "SQLite",
+    "Cypress",
+    "Jest",
+    "Storybook",
+    "SonarQube",
+    "GitLab CI/CD",
+  ]
 results:
   - value: "20%"
     label: "productivity gain for 40+ front-end developers"
-  - value: "90 → 10 min"
+  - value: "33 → 4 min"
     label: "for a full Cypress test run"
 quote: "peterApproach"
 ---
@@ -23,7 +38,7 @@ More than 40 front-end developers at Wit-Gele Kruis build on one shared front-en
 ## What I did
 
 - Designed Nx generators, simplified the component APIs and wrote abstractions for NgRx and Angular.
-- Wrote scripts that cut the Cypress run from 90 minutes to 10.
+- Wrote scripts that cut the Cypress run from 33 minutes to 4.
 - Implemented the WCAG 2.1 standards in the component library.
 - Built the complex components (charts, pivot tables, matrix grids) and made them available through simple APIs.
 - Implemented encryption for SQLite, so offline use is safe.
