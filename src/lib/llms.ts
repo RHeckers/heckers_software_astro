@@ -7,6 +7,7 @@
  */
 import { AUTHOR, COMPANY, PROFILES } from "../consts";
 import { getSortedPosts, postHref } from "./blog";
+import { caseStudyHref, getCaseStudies } from "./case-studies";
 import { FAQS } from "./faqs";
 import { PRICING, VAT_NOTE, euro } from "./pricing";
 import { SERVICES } from "./services";
@@ -32,6 +33,26 @@ const PRICING_TEXT: Record<string, string> = {
   workshops: `Minimum: one workshop day for twelve seats, ${euro(PRICING.workshops.oneDay)} fixed, ${VAT_NOTE}. Standard: two days for twelve seats with half a day on the team's own codebase, ${euro(PRICING.workshops.twoDays)} fixed, ${VAT_NOTE}. Each extra seat is ${euro(PRICING.workshops.extraSeatPerDay)} per workshop day. Advanced: two days followed by a quarter of enablement towards one measurable goal, quoted per goal and group size.`,
 };
 
+export interface CaseSummary {
+  title: string;
+  client: string;
+  summary: string;
+  url: string;
+  body: string;
+}
+
+/** The case studies, in listing order, for both files. */
+export async function caseSummaries(site: URL): Promise<CaseSummary[]> {
+  const studies = await getCaseStudies("en");
+  return studies.map((study) => ({
+    title: study.data.title,
+    client: study.data.client,
+    summary: study.data.summary ?? "",
+    url: new URL(caseStudyHref(study, "en"), site).href,
+    body: study.body ?? "",
+  }));
+}
+
 /** Every post, newest first, with its body, for both files. */
 export async function postSummaries(site: URL): Promise<PostSummary[]> {
   const posts = await getSortedPosts();
@@ -55,7 +76,11 @@ function date(value: Date): string {
 }
 
 /** /llms.txt: the index. */
-export function llmsIndex(site: URL, posts: PostSummary[]): string {
+export function llmsIndex(
+  site: URL,
+  posts: PostSummary[],
+  cases: CaseSummary[] = [],
+): string {
   const lines: string[] = [];
   lines.push(`# ${COMPANY.name}`, "", `> ${ABOUT_SUMMARY}`, "");
   lines.push(
@@ -74,6 +99,12 @@ export function llmsIndex(site: URL, posts: PostSummary[]): string {
       `- [${workshop.title}](${abs(site, `/services/workshops/#${workshop.id}`)}): ${workshop.description}`,
     );
   }
+  if (cases.length) {
+    lines.push("", "## Case studies", "");
+    for (const item of cases) {
+      lines.push(`- [${item.client}: ${item.title}](${item.url})${item.summary ? `: ${item.summary}` : ""}`);
+    }
+  }
   lines.push("", "## About", "");
   lines.push(`- [About ${COMPANY.name} and ${AUTHOR.name}](${abs(site, "/about/")}): ${AUTHOR.bio}`);
   lines.push(`- [${PROFILES.book.title}](${PROFILES.book.url}): ${PROFILES.book.subtitle} (${PROFILES.book.publisher}, ${PROFILES.book.year}).`);
@@ -85,13 +116,18 @@ export function llmsIndex(site: URL, posts: PostSummary[]): string {
   }
   lines.push("", "## Optional", "");
   lines.push(`- [Full content](${abs(site, "/llms-full.txt")}): every service page, the about page and every post as plain text.`);
+  lines.push(`- [Nederlandse versie](${abs(site, "/nl/")}): the home, service, case study and about pages in Dutch, at the same paths under /nl/. The blog is in English only.`);
   lines.push(`- [RSS feed](${abs(site, "/rss.xml")})`);
   lines.push(`- [Sitemap](${abs(site, "/sitemap-index.xml")})`);
   return lines.join("\n") + "\n";
 }
 
 /** /llms-full.txt: everything. */
-export function llmsFull(site: URL, posts: PostSummary[]): string {
+export function llmsFull(
+  site: URL,
+  posts: PostSummary[],
+  cases: CaseSummary[] = [],
+): string {
   const lines: string[] = [];
   lines.push(`# ${COMPANY.name}`, "", `> ${ABOUT_SUMMARY}`, "");
   lines.push(`Index: ${abs(site, "/llms.txt")}`, "");
@@ -120,6 +156,15 @@ export function llmsFull(site: URL, posts: PostSummary[]): string {
     `How the work is done: one senior engineer who owns the outcome, with AI as one of the tools and senior engineers from his network on larger assignments; a fixed price per outcome; everything built in the client's own repositories to the client's standards, with decisions written down and handed over.`,
     "",
   );
+
+  if (cases.length) {
+    lines.push("# Case studies", "");
+    for (const item of cases) {
+      lines.push(`## ${item.client}: ${item.title}`, "", `URL: ${item.url}`, "");
+      if (item.summary) lines.push(item.summary, "");
+      lines.push(item.body.trim().replace(/^(#{1,4}) /gm, "$1## "), "");
+    }
+  }
 
   lines.push("# Blog", "");
   for (const post of posts) {

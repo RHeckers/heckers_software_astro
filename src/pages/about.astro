@@ -337,8 +337,11 @@ const jsonLd = {
       knowsAbout,
       sameAs: profileLinks(),
       author: { "@id": bookId },
-      performerIn: PROFILES.talks.map((talk) => ({
-        "@type": "Event",
+      /* The talks are linked as pages about him, not as Event items: an
+         Event needs a start date and a location to be valid for Google,
+         and its rich results are for events still to come. */
+      subjectOf: PROFILES.talks.map((talk) => ({
+        "@type": "WebPage",
         name: talk.event,
         url: talk.url,
       })),
