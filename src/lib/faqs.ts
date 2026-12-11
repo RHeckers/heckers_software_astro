@@ -44,7 +44,7 @@ export const FAQS: ServiceFaqs = {
       {
         question: "Fixed price or time and materials?",
         answer:
-          "Fixed price per outcome, in every tier. For an outcome you hand me, a few days of scoping set the price; for work I find, the two-week discovery does. Both are short and priced separately, so you never pay for a build you have not scoped. In the Advanced tier the outcomes are planned a quarter at a time, each with its own price.",
+          "Fixed price per outcome, in every option. For an outcome you hand me, a few days of scoping set the price; for work I find, the two-week discovery does. Both are short and priced separately, so you never pay for a build you have not scoped. With a Quarterly Roadmap the outcomes are planned a quarter at a time, each with its own price.",
       },
       {
         question: "Who owns the code, the models and the data?",
@@ -123,7 +123,7 @@ export const FAQS: ServiceFaqs = {
       },
       {
         question: "How many people?",
-        answer: `As many as you have. Twelve seats are included in every tier; each extra seat is ${euro(workshopPrice.extraSeatPerDay)} per workshop day, ${VAT_NOTE}. Above roughly fifteen people I split the room into parallel groups, so the exercises stay hands-on and each group can work on its own part of the codebase. Bringing a whole department onto the same rules is what the Advanced tier is for.`,
+        answer: `As many as you have. Twelve seats are included in the Workshop Day and the Two-Day Workshop; each extra seat is ${euro(workshopPrice.extraSeatPerDay)} per workshop day, ${VAT_NOTE}. Above roughly fifteen people I split the room into parallel groups, so the exercises stay hands-on and each group can work on its own part of the codebase. Bringing a whole department onto the same rules is what the Enablement Quarter is for.`,
       },
       {
         question: "Do we need to prepare anything?",
@@ -166,7 +166,7 @@ const FAQS_NL: ServiceFaqs = {
     {
       question: "Vaste prijs of uurtje-factuurtje?",
       answer:
-        "Vaste prijs per resultaat, in elke variant. Voor een resultaat dat je me aanreikt bepalen een paar dagen afbakenen de prijs; voor werk dat ik vind doet de discovery van twee weken dat. Beide zijn kort en worden apart geprijsd, dus je betaalt nooit voor bouwwerk dat niet is afgebakend. In de variant Uitgebreid worden de resultaten per kwartaal gepland, elk met een eigen prijs.",
+        "Vaste prijs per resultaat, in elke variant. Voor een resultaat dat je me aanreikt bepalen een paar dagen afbakenen de prijs; voor werk dat ik vind doet de discovery van twee weken dat. Beide zijn kort en worden apart geprijsd, dus je betaalt nooit voor bouwwerk dat niet is afgebakend. Bij een Quarterly Roadmap worden de resultaten per kwartaal gepland, elk met een eigen prijs.",
     },
     {
       question: "Van wie zijn de code, de modellen en de data?",
@@ -244,7 +244,7 @@ const FAQS_NL: ServiceFaqs = {
     },
     {
       question: "Hoeveel mensen?",
-      answer: `Zoveel als je hebt. Twaalf plekken zitten in elke variant; elke extra plek kost ${euro(workshopPrice.extraSeatPerDay, "nl")} per workshopdag, ${vatNote("nl")}. Boven ongeveer vijftien mensen splits ik de groep in parallelle groepen, zodat de oefeningen hands-on blijven en elke groep aan zijn eigen deel van de codebase kan werken. Een hele afdeling op dezelfde regels krijgen is waar de variant Uitgebreid voor is.`,
+      answer: `Zoveel als je hebt. Twaalf plekken zitten in de Workshop Day en de Two-Day Workshop; elke extra plek kost ${euro(workshopPrice.extraSeatPerDay, "nl")} per workshopdag, ${vatNote("nl")}. Boven ongeveer vijftien mensen splits ik de groep in parallelle groepen, zodat de oefeningen hands-on blijven en elke groep aan zijn eigen deel van de codebase kan werken. Een hele afdeling op dezelfde regels krijgen is waar het Enablement Quarter voor is.`,
     },
     {
       question: "Moeten we iets voorbereiden?",
