@@ -6,6 +6,11 @@
  * is kept to one line on who it is for, duration, price and at most five
  * short points; the note under the grid carries the small print.
  *
+ * A page can say more per card: the result in one line (`outcome`), what
+ * the price covers (`scope`) and what happens once it is delivered
+ * (`after`). When any card has one of these, all cards keep the row, so
+ * the same part sits at the same height in each.
+ *
  * Each button preselects the contact form subject and drops a one-line
  * message naming the tier, so the enquiry arrives with context.
  */
@@ -27,6 +32,14 @@ interface Tier {
   /** At most five short points. */
   includes: string[];
   recommended?: boolean;
+  /** The result in one line, above the tagline. */
+  outcome?: string;
+  /** What the price covers. */
+  scope?: string;
+  /** What happens once it is delivered, and who does the work. */
+  after?: string;
+  /** Button label; "Ask about <name>" when left out. */
+  cta?: string;
 }
 
 interface Props {
@@ -62,13 +75,21 @@ const copy = t({
     message: (tier: string) => `I am interested in the ${tier} tier of the ${serviceName}.`,
     ask: (tier: string) => `Ask about ${tier}`,
     other: "Something else in mind?",
+    scope: "Scope",
+    gets: "What you get",
+    after: "Afterward",
   },
   nl: {
     message: (tier: string) => `Ik heb interesse in de variant ${tier} van ${serviceName}.`,
     ask: (tier: string) => `Vraag naar ${tier}`,
     other: "Iets anders in gedachten?",
+    scope: "Scope",
+    gets: "Wat je krijgt",
+    after: "Daarna",
   },
 });
+
+const detailed = tiers.some((tier) => tier.outcome || tier.scope || tier.after);
 ---
 
 <section
@@ -82,7 +103,7 @@ const copy = t({
       <p class="tiers__intro">{intro}</p>
     </header>
 
-    <ul class="tier-grid">
+    <ul class:list={["tier-grid", { "tier-grid--detailed": detailed }]}>
       {
         tiers.map((tier) => (
           <li class:list={["tier", { "tier--recommended": tier.recommended }]}>
@@ -94,6 +115,7 @@ const copy = t({
                 <p class="tier__badge tier__badge--empty" aria-hidden="true" />
               )
             }
+            {detailed && <p class="tier__outcome">{tier.outcome}</p>}
             <p class="tier__tagline">{tier.tagline}</p>
             <p class="tier__duration">{tier.duration}</p>
             <p class="tier__price">
@@ -102,11 +124,26 @@ const copy = t({
                 <span class="tier__price-detail">{tier.price.detail}</span>
               )}
             </p>
-            <ul class="tier__list">
-              {tier.includes.map((item) => (
-                <li class="tier__item">{item}</li>
-              ))}
-            </ul>
+            {detailed && (
+              <p class="tier__fact">
+                <span class="tier__label">{copy.scope}</span>
+                {tier.scope}
+              </p>
+            )}
+            <div class="tier__gets">
+              {detailed && <p class="tier__label">{copy.gets}</p>}
+              <ul class="tier__list">
+                {tier.includes.map((item) => (
+                  <li class="tier__item">{item}</li>
+                ))}
+              </ul>
+            </div>
+            {detailed && (
+              <p class="tier__fact tier__fact--after">
+                <span class="tier__label">{copy.after}</span>
+                {tier.after}
+              </p>
+            )}
 
             <a
               href="#contactForm"
@@ -114,7 +151,7 @@ const copy = t({
               data-subject={subject}
               data-message={copy.message(tier.name)}
             >
-              {copy.ask(tier.name)}
+              {tier.cta ?? copy.ask(tier.name)}
             </a>
           </li>
         ))
@@ -251,6 +288,49 @@ const copy = t({
     font-size: 0.95rem;
     line-height: 1.45;
     color: var(--muted);
+  }
+
+  .tier__outcome {
+    font-size: 1.1rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  /* Scope and Afterward: a small label, then one or two sentences. */
+  .tier__label {
+    display: block;
+    font-family: synonym, sans-serif;
+    font-size: var(--font-sm);
+    font-weight: var(--font-weight-semi-bold);
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .tier__fact {
+    font-family: synonym, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--ink);
+    padding: 0.5rem 0 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tier__fact--after {
+    padding: 0.8rem 0 0.5rem;
+    border-bottom: 0;
+    border-top: 1px solid var(--rule);
+    margin-bottom: 0.75rem;
+  }
+
+  .tier__gets {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .tier__gets > .tier__label {
+    padding-top: 0.6rem;
   }
 
   .tier__duration {
@@ -417,6 +497,15 @@ const copy = t({
       .tier__badge--empty {
         display: block;
         visibility: hidden;
+      }
+
+      /* Three more rows: the outcome, the scope and what comes after. */
+      .tier-grid--detailed {
+        grid-template-rows: auto auto auto auto auto auto auto 1fr auto auto;
+      }
+
+      .tier-grid--detailed .tier {
+        grid-row: span 10;
       }
 
       .tier__list {

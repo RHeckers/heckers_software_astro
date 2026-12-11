@@ -98,7 +98,7 @@ export const FAQS: ServiceFaqs = {
       {
         question: "Is this a way to sell us the execution tier?",
         answer:
-          "No. The roadmap is written so your own team can run it, and most teams do. The Advanced tier, where I execute the top findings myself, exists for teams who have no capacity to do it themselves, not as the intended next step.",
+          "No. The roadmap is written so your own team can run it, and most teams do. Roadmap + Implementation, where I implement the agreed priority fixes myself, exists for teams who have no capacity to do it themselves, not as the intended next step.",
       },
       {
         question: "What about confidentiality?",
@@ -107,7 +107,7 @@ export const FAQS: ServiceFaqs = {
       },
       {
         question: "What does it cost?",
-        answer: `The Minimum assessment is ${euro(assessmentPrice.minimum)} and the Standard assessment is ${euro(assessmentPrice.standard)}, both ${VAT_NOTE} and fixed for workspaces up to roughly fifty projects. Larger workspaces get a fixed quote after a thirty-minute call. Either way you know the number before I start, and it does not change during the assessment. Execution in the Advanced tier is quoted after the roadmap, when the size of the work is known.`,
+        answer: `The Architecture Scan is ${euro(assessmentPrice.minimum)} and the Architecture Roadmap is ${euro(assessmentPrice.standard)}, both fixed and ${VAT_NOTE}. The Scan covers one app or one agreed section of a monorepo; the Roadmap covers a whole workspace of up to roughly fifty projects. Larger workspaces get a fixed quote after a thirty-minute call. Either way you know the number before I start, and it does not change during the assessment. Implementation is quoted after the Roadmap, when the size of the work is known.`,
       },
   ],
   "workshops": [
@@ -219,7 +219,7 @@ const FAQS_NL: ServiceFaqs = {
     {
       question: "Is dit een manier om ons de uitvoering te verkopen?",
       answer:
-        "Nee. De roadmap is zo geschreven dat je eigen team hem kan uitvoeren, en de meeste teams doen dat. De variant Uitgebreid, waarin ik de belangrijkste bevindingen zelf oplos, is er voor teams die daar zelf geen capaciteit voor hebben, niet als de bedoelde vervolgstap.",
+        "Nee. De roadmap is zo geschreven dat je eigen team hem kan uitvoeren, en de meeste teams doen dat. Roadmap + Implementation, waarin ik de afgesproken oplossingen zelf doorvoer, is er voor teams die daar zelf geen capaciteit voor hebben, niet als de bedoelde vervolgstap.",
     },
     {
       question: "Hoe zit het met vertrouwelijkheid?",
@@ -228,7 +228,7 @@ const FAQS_NL: ServiceFaqs = {
     },
     {
       question: "Wat kost het?",
-      answer: `Het assessment Minimum kost ${euro(assessmentPrice.minimum, "nl")} en het assessment Standaard ${euro(assessmentPrice.standard, "nl")}, beide ${vatNote("nl")} en vast voor workspaces tot ongeveer vijftig projecten. Voor grotere workspaces krijg je een vaste offerte na een gesprek van dertig minuten. In beide gevallen ken je het bedrag voordat ik begin, en het verandert niet tijdens het assessment. Uitvoering in de variant Uitgebreid wordt geoffreerd na de roadmap, als de omvang van het werk bekend is.`,
+      answer: `De Architecture Scan kost ${euro(assessmentPrice.minimum, "nl")} en de Architecture Roadmap ${euro(assessmentPrice.standard, "nl")}, beide vast en ${vatNote("nl")}. De Scan dekt één app of één afgesproken deel van een monorepo; de Roadmap dekt een hele workspace tot ongeveer vijftig projecten. Voor grotere workspaces krijg je een vaste offerte na een gesprek van dertig minuten. In beide gevallen ken je het bedrag voordat ik begin, en het verandert niet tijdens het assessment. De implementatie wordt geoffreerd na de Roadmap, als de omvang van het werk bekend is.`,
     },
   ],
   workshops: [

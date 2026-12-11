@@ -13,9 +13,9 @@ import { DEFAULT_LOCALE, type Locale, type Localized } from "../i18n";
 
 export const PRICING = {
   assessment: {
-    /** One week: structural scan and top-ten findings. */
+    /** Architecture Scan. One week: one app or monorepo section, top-ten findings. */
     minimum: 4900,
-    /** Two to three weeks: full assessment with interviews and roadmap. */
+    /** Architecture Roadmap. Two to three weeks: whole workspace, interviews, roadmap. */
     standard: 12900,
   },
   workshops: {
