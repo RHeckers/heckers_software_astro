@@ -164,7 +164,9 @@ const { watch, target } = Astro.props;
 </style>
 
 <script>
-  const SUBSCRIBED_KEY = "newsletter-subscribed";
+  /* Same key as in NewsletterForm.astro. The first version of it was also set
+     for signups that never reached the list, so it no longer counts. */
+  const SUBSCRIBED_KEY = "newsletter-subscribed-v2";
   /* The stretch of the article the bar is shown for, as fractions read. */
   const SHOW_FROM = 0.15;
   const SHOW_UNTIL = 0.5;

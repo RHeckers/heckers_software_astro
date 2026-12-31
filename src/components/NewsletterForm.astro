@@ -278,7 +278,8 @@ const frameName = `${id}-frame`;
 </style>
 
 <script>
-  const STORAGE_KEY = "newsletter-subscribed";
+  /* Same key as in NewsletterBar.astro. */
+  const STORAGE_KEY = "newsletter-subscribed-v2";
 
   /** Zoho's bot check; defines `sap`, which adds its fields to a form. */
   let botCheck: Promise<void> | undefined;
