@@ -2,9 +2,15 @@
 /**
  * Mailing-list opt-in (Zoho Campaigns).
  *
- * The form posts into a hidden iframe so the page never navigates. Zoho's
- * response is cross-origin and unreadable, so success is confirmed
- * optimistically after a short delay, exactly as the original form did.
+ * The script posts the form with fetch and reads Zoho's reply, so a failed
+ * request is shown as one. Without the script the form posts into a hidden
+ * iframe, so the page never navigates.
+ *
+ * Zoho's embed code adds a few fields with its own bot check (dig.js).
+ * Without them Zoho's reply names no list (listId), though it still says
+ * "confirmation sent". So that script is loaded here too, but only once
+ * someone goes to fill in the form: it reads device details. Do not treat
+ * spmSubmit in the reply as an error: Zoho's hosted form can get it as well.
  *
  * Several instances can share one page (end-of-post card, in-feed block,
  * reading bar): `id` keeps their element ids and iframe targets apart, and
@@ -36,7 +42,7 @@ const frameName = `${id}-frame`;
   <form
     class="nl__form"
     method="POST"
-    action="https://zcv2-zcmp.maillist-manage.eu/weboptin.zc"
+    action="https://uapt-zcmp.maillist-manage.eu/weboptin.zc"
     target={frameName}
     data-newsletter
   >
@@ -65,7 +71,7 @@ const frameName = `${id}-frame`;
     <input
       type="hidden"
       name="zc_formIx"
-      value="3zdd934e667aaf45237dedcebdfc4f8ab98f75d0617ab556be86d925d0ec82e9fc"
+      value="3z0638ae4717ef0a596a126542f7840cb45181331179928c157bed99e9f6782054"
     />
     <input type="hidden" name="viewFrom" value="URL_ACTION" />
   </form>
@@ -162,7 +168,8 @@ const frameName = `${id}-frame`;
     min-height: 1.2em;
   }
 
-  .nl__msg.is-success {
+  .nl__msg.is-success,
+  .nl__msg.is-error {
     color: inherit;
     font-weight: var(--font-weight-semi-bold);
   }
@@ -238,7 +245,8 @@ const frameName = `${id}-frame`;
     display: none;
   }
 
-  .nl--bare .nl__msg.is-success {
+  .nl--bare .nl__msg.is-success,
+  .nl--bare .nl__msg.is-error {
     display: block;
   }
 
@@ -272,6 +280,30 @@ const frameName = `${id}-frame`;
 <script>
   const STORAGE_KEY = "newsletter-subscribed";
 
+  /** Zoho's bot check; defines `sap`, which adds its fields to a form. */
+  let botCheck: Promise<void> | undefined;
+
+  function loadBotCheck(action: string): Promise<void> {
+    botCheck ??= new Promise<void>((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = new URL("/js/dig.js", action).href;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        script.remove();
+        botCheck = undefined; // blocked or offline: a retry may work
+        reject(new Error("Newsletter bot check did not load"));
+      };
+      document.head.append(script);
+    });
+    return botCheck;
+  }
+
+  async function addBotCheck(form: HTMLFormElement): Promise<void> {
+    await loadBotCheck(form.action);
+    if (form.querySelector('[name="di"]')) return;
+    (window as unknown as { sap: (form: HTMLFormElement) => void }).sap(form);
+  }
+
   document
     .querySelectorAll<HTMLFormElement>("form[data-newsletter]")
     .forEach((form) => {
@@ -280,21 +312,37 @@ const frameName = `${id}-frame`;
       const msg = form.querySelector<HTMLElement>(".nl__msg");
       if (!email || !button || !msg) return;
 
-      form.addEventListener("submit", () => {
-        if (!email.value.trim()) return;
+      // Submitting reports a failure; here it only starts the load early.
+      email.addEventListener("focus", () => {
+        addBotCheck(form).catch(() => {});
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (button.disabled || !email.value.trim()) return;
 
         button.disabled = true;
         button.textContent = "Subscribing...";
+        msg.classList.remove("is-success", "is-error");
 
-        // Zoho handles the POST in the hidden iframe and does not return a
-        // readable response, so confirm optimistically.
-        setTimeout(() => {
+        try {
+          await addBotCheck(form);
+          const body = new URLSearchParams();
+          new FormData(form).forEach((value, key) => {
+            body.append(key, String(value));
+          });
+
+          const response = await fetch(form.action, { method: "POST", body });
+          // Zoho's signup reply carries this marker; its error pages do not.
+          const reply = await response.text();
+          if (!response.ok || !reply.includes("##ZCJSONSTART##")) {
+            throw new Error(`Newsletter signup failed (${response.status})`);
+          }
+
           msg.textContent =
             "You're in! Check your inbox to confirm (and your spam folder, just in case).";
           msg.classList.add("is-success");
           email.value = "";
-          button.disabled = false;
-          button.textContent = "Subscribe";
 
           try {
             localStorage.setItem(STORAGE_KEY, "1");
@@ -302,7 +350,14 @@ const frameName = `${id}-frame`;
             /* storage unavailable: nothing to remember */
           }
           window.dispatchEvent(new CustomEvent("newsletter-subscribed"));
-        }, 1500);
+        } catch (error) {
+          console.error(error);
+          msg.textContent = "That didn't go through. Please try again.";
+          msg.classList.add("is-error");
+        } finally {
+          button.disabled = false;
+          button.textContent = "Subscribe";
+        }
       });
     });
 </script>

@@ -1,8 +1,8 @@
 ---
 /**
  * A slim opt-in bar for blog posts, shown while the reader is in the
- * second half of the article: it slides in once half of it is read and
- * out again at 85%, and does the same in reverse when they scroll back
+ * first half of the article: it slides in once 15% of it is read and
+ * out again at 50%, and does the same in reverse when they scroll back
  * up. Before and after that stretch it is out of the way.
  *
  * It shows on every visit to a post. Closing it hides it for that page
@@ -166,8 +166,8 @@ const { watch, target } = Astro.props;
 <script>
   const SUBSCRIBED_KEY = "newsletter-subscribed";
   /* The stretch of the article the bar is shown for, as fractions read. */
-  const SHOW_FROM = 0.5;
-  const SHOW_UNTIL = 0.85;
+  const SHOW_FROM = 0.15;
+  const SHOW_UNTIL = 0.5;
 
   const bar = document.getElementById("newsletter-bar");
 
